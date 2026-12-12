@@ -31,6 +31,13 @@ uploads/
 logs/
 *.log
 
+# Generated artifacts and test coverage
+artifacts/
+exports/
+.coverage
+htmlcov/
+*.dump
+
 # OS
 .DS_Store
 Thumbs.db
