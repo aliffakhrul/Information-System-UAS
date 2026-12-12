@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="id">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}BeaSelect · Fondasi{% endblock %}</title>
+<title>{% block title %}BeaSelect · Seleksi Beasiswa{% endblock %}</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 <script defer src="{{ url_for('static', filename='js/app.js') }}"></script></head>
 <body><a class="skip" href="#main">Lewati navigasi</a>
@@ -9,6 +9,6 @@
 <p class="nav-label">RUANG KERJA</p><a class="nav-active" href="{{ url_for('core.index') }}">Ringkasan fondasi</a>
 <p class="nav-label">MODUL PENGEMBANGAN</p>{% for name, title, description in modules|default([]) %}<a href="#{{ name }}">{{ title }}</a>{% endfor %}
 <div class="sidebar-note">Prototipe akademik<br><small>Bukan sistem resmi eL-Zawa.</small></div></aside>
-<div class="workspace"><header class="topbar"><button class="button secondary" id="nav-toggle" aria-controls="sidebar" aria-expanded="true">Menu</button><span>Sistem Informasi / <strong>BeaSelect</strong></span><span class="badge">Tahap fondasi</span></header>
+<div class="workspace"><header class="topbar"><button class="button secondary" id="nav-toggle" aria-controls="sidebar" aria-expanded="true">Menu</button><span>Sistem Informasi / <strong>BeaSelect</strong></span>{% if current_user.is_authenticated %}<form method="post" action="{{ url_for('auth.logout') }}">{{ logout_form.hidden_tag() }}{{ logout_form.submit(class_='button secondary') }}</form>{% else %}<a class="button" href="{{ url_for('auth.login') }}">Masuk</a>{% endif %}</header>
 <main id="main">{% with messages = get_flashed_messages() %}{% for message in messages %}<div role="status" class="alert">{{ message }}</div>{% endfor %}{% endwith %}{% block content %}{% endblock %}</main>
 <footer>UAS Sistem Informasi · Rekomendasi bukan keputusan penerimaan beasiswa.</footer></div></body></html>

@@ -1,9 +1,7 @@
-from flask import Blueprint, render_template, abort
-from flask_login import login_required
+from flask import Blueprint, render_template
 from app.services.foundation_service import MODULES
 
 core = Blueprint('core', __name__)
-auth = Blueprint('auth', __name__, url_prefix='/auth')
 
 @core.get('/')
 def index():
@@ -13,18 +11,15 @@ def index():
 def health():
     return {'status': 'ok', 'scope': 'application', 'database': 'not_checked'}
 
-@auth.get('/login')
-def login():
-    return render_template('core/pending.html', title='Autentikasi belum tersedia'), 503
-
 
 def register_blueprints(app):
-    app.register_blueprint(core)
-    app.register_blueprint(auth)
-    for name, title, description in MODULES:
-        blueprint = Blueprint(name, __name__, url_prefix=f'/{name}')
-        # Fail closed until backend implements identity AND role/ownership checks.
-        def pending():
-            abort(503)
-        blueprint.add_url_rule('/', endpoint='index', view_func=login_required(pending))
+    from app.blueprints.auth import bp as auth
+    from app.blueprints.admin import bp as admin
+    from app.blueprints.penilai import bp as penilai
+    from app.blueprints.pimpinan import bp as pimpinan
+    from app.blueprints.mahasiswa import bp as mahasiswa
+    from app.blueprints.registration import bp as registration
+    from app.blueprints.configuration import bp as configuration
+    from app.blueprints.evaluation import bp as evaluation
+    for blueprint in (core, auth, admin, penilai, pimpinan, mahasiswa, registration, configuration, evaluation):
         app.register_blueprint(blueprint)

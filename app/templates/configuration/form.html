@@ -1,0 +1,4 @@
+{% extends 'layouts/base.html' %}{% block content %}
+<h1>{{ title }}</h1><a href="{{ url_for('configuration.index') }}">Konfigurasi</a>
+<form method="post">{{ form.hidden_tag() }}{% for field in form if field.type not in ['CSRFTokenField', 'SubmitField'] %}<p>{{ field.label }} {{ field() }}{% for error in field.errors %}<span role="alert">{{ error }}</span>{% endfor %}</p>{% endfor %}{{ form.submit(class_='button') }}</form>
+{% endblock %}
