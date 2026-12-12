@@ -9,4 +9,4 @@ def test_factory_serves_foundation_without_database():
     assert set(['core', 'auth', 'admin', 'penilai', 'pimpinan', 'mahasiswa']) <= set(app.blueprints)
     with app.app_context():
         from app.extensions import db
-        assert len(db.metadata.tables) == 0
+        assert len(db.metadata.tables) == 16

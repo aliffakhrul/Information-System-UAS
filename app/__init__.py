@@ -15,6 +15,7 @@ def create_app(environment=None, test_config=None):
     app.config.from_mapping(settings(environment or os.getenv('APP_ENV', 'development')))
     if test_config:
         app.config.update(test_config)
+    from app import models
     db.init_app(app)
     migrate.init_app(app, db, directory=str(root / 'migrations'))
     login_manager.init_app(app)
@@ -24,8 +25,11 @@ def create_app(environment=None, test_config=None):
 
     @login_manager.user_loader
     def load_user(user_id):
-        # No users/schema yet. Never fabricate an authenticated identity.
-        return None
+        from app.models import User
+        if not str(user_id).isdigit():
+            return None
+        user = db.session.get(User, int(user_id))
+        return user if user and user.is_active else None
 
     from app.blueprints import register_blueprints
     register_blueprints(app)
@@ -51,6 +55,12 @@ def create_app(environment=None, test_config=None):
         return render_template('errors/error.html', code=500,
                                message='Terjadi kendala pada server. Silakan coba kembali.'), 500
 
+    @app.before_request
+    def development_local_only():
+        from flask import request, abort
+        if not app.testing and app.config['APP_ENV'] == 'development' and request.remote_addr not in {'127.0.0.1', '::1'}:
+            abort(403)
+
     @app.after_request
     def secure_headers(response):
         response.headers['X-Content-Type-Options'] = 'nosniff'
@@ -73,4 +83,11 @@ def create_app(environment=None, test_config=None):
         except SQLAlchemyError:
             raise click.ClickException('Koneksi SQL gagal. Periksa XAMPP, database dan kredensial lokal.') from None
 
+    @app.context_processor
+    def shared_forms():
+        from app.forms.auth import LogoutForm
+        return {'logout_form': LogoutForm()}
+
+    from app.cli import register_cli
+    register_cli(app)
     return app

@@ -1,11 +1,11 @@
-from flask import Blueprint, abort
-from flask_login import login_required
+from flask import Blueprint, render_template
+from app.services.access_service import roles_required
 
 bp = Blueprint('penilai', __name__, url_prefix='/penilai')
 
 @bp.get('/')
-@login_required
+@roles_required('penilai')
 def index():
-    # Fail closed until role and ownership checks are implemented.
-    abort(503)
+    from app.services.dashboard_service import dashboard_stats
+    return render_template('core/dashboard.html',dashboard_stats=dashboard_stats())
 
