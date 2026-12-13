@@ -86,7 +86,17 @@ def create_app(environment=None, test_config=None):
     @app.context_processor
     def shared_forms():
         from app.forms.auth import LogoutForm
-        return {'logout_form': LogoutForm()}
+        from app.services.navigation_service import navigation
+        return {'logout_form': LogoutForm(),'navigation_items':navigation()}
+
+    @app.context_processor
+    def dashboard_presentation():
+        from flask import request
+        from flask_login import current_user
+        if current_user.is_authenticated and request.endpoint in {'admin.index','penilai.index','pimpinan.index','mahasiswa.index'}:
+            from app.services.presentation_service import dashboard_context
+            return dashboard_context()
+        return {}
 
     from app.cli import register_cli
     register_cli(app)

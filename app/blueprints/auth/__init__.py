@@ -13,6 +13,13 @@ _attempt_lock = Lock()
 
 
 def dashboard():
+    from urllib.parse import urlsplit
+    target = request.args.get('next', '')
+    parsed = urlsplit(target)
+    if (target.startswith('/ml/prediksi') and not target.startswith('//')
+            and not parsed.netloc and not parsed.scheme and '\\' not in target
+            and current_user.role == 'mahasiswa'):
+        return redirect(target)
     return redirect(url_for(f'{current_user.role}.index'))
 
 
