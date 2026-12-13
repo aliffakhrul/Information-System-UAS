@@ -16,6 +16,8 @@ def create_app(environment=None, test_config=None):
     if test_config:
         app.config.update(test_config)
     from app import models
+    from app.presentation.formatters import register
+    register(app)
     db.init_app(app)
     migrate.init_app(app, db, directory=str(root / 'migrations'))
     login_manager.init_app(app)

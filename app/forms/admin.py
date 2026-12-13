@@ -1,6 +1,7 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, SelectField, SubmitField
-from wtforms.validators import InputRequired, Length
+from wtforms import StringField, SelectField, SubmitField, PasswordField
+from wtforms.validators import InputRequired, Length, EqualTo
+from app.forms.auth import email_format
 from wtforms.fields.choices import SelectChoice
 
 class PeriodForm(FlaskForm):
@@ -12,3 +13,20 @@ class UserForm(FlaskForm):
     role = SelectField('Role', choices=[SelectChoice(x,x.capitalize()) for x in ['admin','penilai','pimpinan','mahasiswa']])
     status = SelectField('Status akun', choices=[SelectChoice('aktif','Aktif'),SelectChoice('nonaktif','Nonaktif')])
     submit = SubmitField('Simpan akun')
+
+
+class UserEditForm(UserForm):
+    nama = StringField('Nama lengkap', filters=[lambda value: value.strip() if value else value], validators=[InputRequired('Nama wajib diisi.'), Length(min=2, max=120)])
+    email = StringField('Email', validators=[InputRequired('Email wajib diisi.'), Length(max=255), email_format])
+
+
+class UserCreateForm(UserEditForm):
+    password = PasswordField('Kata sandi', validators=[InputRequired(), Length(min=10, max=128, message='Kata sandi harus 10–128 karakter.')])
+    confirmation = PasswordField('Ulangi kata sandi', validators=[InputRequired(), EqualTo('password', message='Konfirmasi kata sandi tidak sama.')])
+    submit = SubmitField('Tambah pengguna')
+
+
+class PasswordResetForm(FlaskForm):
+    password = PasswordField('Kata sandi baru', validators=[InputRequired(), Length(min=10, max=128, message='Kata sandi harus 10–128 karakter.')])
+    confirmation = PasswordField('Ulangi kata sandi baru', validators=[InputRequired(), EqualTo('password', message='Konfirmasi kata sandi tidak sama.')])
+    submit = SubmitField('Atur ulang kata sandi')
