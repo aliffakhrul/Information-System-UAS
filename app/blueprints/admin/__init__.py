@@ -1,6 +1,7 @@
 from flask import Blueprint, render_template, redirect, url_for, abort, flash, request
 from flask_login import current_user
 from sqlalchemy import select, func
+from sqlalchemy.exc import IntegrityError
 from app.extensions import db
 from app.models import User, PeriodeSeleksi
 from app.forms.admin import PeriodForm, UserForm
@@ -62,21 +63,60 @@ def users():
     if role in {'admin','penilai','pimpinan','mahasiswa'}:query=query.where(User.role==role)
     page = db.paginate(query.order_by(User.id_user), max_per_page=50)
     rows = [(u.id_user,u.nama,u.email,u.role,'Aktif' if u.is_active else 'Nonaktif') for u in page.items]
-    return render_template('admin/list.html', title='Pengguna', headings=['ID','Nama','Email','Role','Status'], rows=rows, form=None, page=page, note='Pilih ID akun untuk mengubah role atau status. Administrator awal dibuat melalui CLI.')
+    return render_template('admin/users.html',page=page)
 
 @bp.route('/users/<int:user_id>/edit', methods=['GET','POST'])
 @roles_required('admin')
 def edit_user(user_id):
+    from app.forms.admin import UserEditForm
+    from app.services.user_service import update_user
     user = db.get_or_404(User, user_id)
-    form = UserForm(role=user.role, status='aktif' if user.is_active else 'nonaktif')
+    form = UserEditForm(obj=user,status='aktif' if user.is_active else 'nonaktif')
     if form.validate_on_submit():
-        if user.id_user == current_user.id_user and (form.role.data != 'admin' or form.status.data != 'aktif'):
-            flash('Administrator tidak dapat menonaktifkan atau menurunkan hak akses dirinya sendiri.')
-        else:
-            user.role, user.is_active = form.role.data, form.status.data == 'aktif'
+        try:
+            update_user(user,form.nama.data,form.email.data,form.role.data,form.status.data=='aktif',current_user)
             db.session.commit()
+            flash('Pengguna berhasil diperbarui.')
             return redirect(url_for('admin.users'))
-    return render_template('admin/list.html', title='Ubah akun '+user.nama, form=form, rows=[], headings=['Akun'])
+        except (ValueError, IntegrityError) as error:
+            db.session.rollback()
+            flash(str(error) if isinstance(error,ValueError) else 'Email sudah digunakan atau data bertentangan. Periksa kembali.')
+    return render_template('admin/user_form.html',form=form,title='Edit Pengguna',user=user)
+
+@bp.route('/users/new',methods=['GET','POST'])
+@roles_required('admin')
+def user_new():
+    from app.forms.admin import UserCreateForm
+    from app.services.user_service import create_user
+    form=UserCreateForm()
+    if form.validate_on_submit():
+        try:
+            create_user(form.nama.data,form.email.data,form.password.data,form.role.data,form.status.data=='aktif')
+            db.session.commit()
+            flash('Pengguna berhasil dibuat.')
+            return redirect(url_for('admin.users'))
+        except (ValueError, IntegrityError) as error:
+            db.session.rollback()
+            flash(str(error) if isinstance(error,ValueError) else 'Email sudah digunakan atau data bertentangan. Periksa kembali.')
+    return render_template('admin/user_form.html',form=form,title='Tambah Pengguna',user=None)
+
+@bp.route('/users/<int:user_id>/reset-password',methods=['GET','POST'])
+@roles_required('admin')
+def reset_user_password(user_id):
+    from app.forms.admin import PasswordResetForm
+    from app.services.user_service import reset_password
+    user=db.get_or_404(User,user_id)
+    form=PasswordResetForm()
+    if form.validate_on_submit():
+        try:
+            reset_password(user,form.password.data)
+            db.session.commit()
+            flash('Kata sandi berhasil direset. Sampaikan melalui saluran privat.')
+            return redirect(url_for('admin.users'))
+        except (ValueError, IntegrityError) as error:
+            db.session.rollback()
+            flash(str(error) if isinstance(error,ValueError) else 'Email sudah digunakan atau data bertentangan. Periksa kembali.')
+    return render_template('admin/user_form.html',form=form,title='Reset Kata Sandi',user=user)
 
 @bp.route('/periode', methods=['GET','POST'])
 @roles_required('admin')

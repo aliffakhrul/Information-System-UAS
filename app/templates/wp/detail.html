@@ -13,7 +13,7 @@
 <script id="wp-chart-data" type="application/json">{{ {'ranking':chart.ranking,'weights':chart.weights,'distribution':[positive,negative]}|tojson }}</script>
 
 <h2>Distribusi label</h2><div class="summary"><div class="card">Layak: {{ positive }}</div><div class="card">Tidak Layak: {{ negative }}</div></div><label>Proporsi Layak <meter min="0" max="{{ positive+negative or 1 }}" value="{{ positive }}">{{ positive }}</meter></label>
-<h2 id="wp-weight-values">Normalisasi bobot</h2>{% for c in criteria %}<p>{{ c.code }} · {{ c.kind }} · bobot {{ c.weight }} · normalisasi {{ weights[c.code] }} · pangkat {{ -weights[c.code] if c.kind=='cost' else weights[c.code] }}</p>{% endfor %}
+<h2 id="wp-weight-values">Normalisasi bobot</h2>{% for c in criteria %}<p>{{ c.code }} · {{ c.kind }} · bobot {{ c.weight|percent }} · normalisasi {{ weights[c.code] }} · pangkat {{ -weights[c.code] if c.kind=='cost' else weights[c.code] }}</p>{% endfor %}
 <h2>Detail vektor S dan V</h2><p>Penyebut V = jumlah S = {{ denominator }}. Nilai tampilan tidak digunakan untuk membulatkan ranking.</p>{% for row in rows %}
 <details><summary>{{ row.code }} · detail faktor</summary>{% for factor in row.factors %}<p>{{ factor.code }}: {{ factor.score }} ^ ({{ factor.exponent }}) = {{ factor.factor }}</p>{% endfor %}<p>S = perkalian faktor = {{ row.result.vektor_s }}. V = S / {{ denominator }} = {{ row.result.vektor_v }}</p></details>{% endfor %}
 <h2>Ranking dan vektor</h2>
