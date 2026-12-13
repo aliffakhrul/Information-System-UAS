@@ -77,6 +77,17 @@ def approve_version(version):
             raise ValueError('Bobot harus positif.')
         validate_scales(db.session.scalars(select(SkalaPenilaian).where(
             SkalaPenilaian.id_bobot == weight.id_bobot)).all())
+    # Research approval uses independent membership, never administrative lolos.
+    if version.periode.mode=='research':
+        from app.services.research_protocol_service import approved
+        if not approved(version):raise ValueError('Sahkan protokol inklusi penelitian terlebih dahulu.')
+        eligible=db.session.scalars(select(Alternatif.id_alternatif).where(Alternatif.id_periode==version.id_periode,Alternatif.research_verified_by.is_not(None),Alternatif.research_verified_at.is_not(None)).with_for_update()).all()
+        if not eligible:raise ValueError('Belum ada kandidat penelitian terverifikasi.')
+        from app.services.research_protocol_service import membership_valid
+        if any(not membership_valid(db.session.get(Alternatif,identity),version) for identity in eligible):
+            raise ValueError('Verifikasi penelitian harus sesuai protokol dan penilaian versi ini.')
+        version.kuota=int((Decimal(len(eligible))*version.persentase_kuota/100).to_integral_value(rounding=ROUND_FLOOR))
+        version.status='disahkan';db.session.flush();return version
     # Lock existing cohort rows; never guess administrative eligibility.
     eligible = db.session.scalars(select(Alternatif.id_alternatif).where(
         Alternatif.id_periode == version.id_periode,

@@ -22,7 +22,7 @@ def own(alternative_id):
 @bp.get('/')
 @roles_required('mahasiswa')
 def index():
-    periods=db.session.scalars(select(PeriodeSeleksi).where(PeriodeSeleksi.status=='aktif')).all()
+    periods=db.session.scalars(select(PeriodeSeleksi).where(PeriodeSeleksi.status=='aktif',PeriodeSeleksi.mode=='selection')).all()
     history=db.session.scalars(select(Alternatif).where(Alternatif.id_user==current_user.id_user).order_by(Alternatif.id_alternatif.desc())).all()
     return render_template('registration/index.html',periods=periods,history=history)
 

@@ -176,6 +176,8 @@ def preview_import(identifier,worksheet,header_row,mapping,version_id,owner):
 
 def confirm_import(identifier,owner):
     manifest=load_manifest(identifier,owner)
+    version=db.session.get(VersiKonfigurasi,manifest['version_id'])
+    if version.periode.mode!='selection':raise ValueError('Gunakan konfirmasi penelitian dengan protokol sah.')
     with lock('period-'+str(manifest['period_id'])):
         manifest=load_manifest(identifier,owner)
         assert_period_mutable(manifest['period_id'])

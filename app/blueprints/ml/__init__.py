@@ -25,7 +25,7 @@ def invalid(error):return render_template('preprocessing/error.html',message=str
 def index():
     service.active_model()  # deactivate stale active artifacts before display
     processes=db.session.scalars(select(ProsesWP).order_by(ProsesWP.id_proses.desc())).all()
-    form=TrainForm();form.process_id.choices=[SelectChoice(str(p.id_proses),f'Proses {p.id_proses} · versi {p.id_versi}') for p in processes]
+    form=TrainForm();form.process_id.choices=[SelectChoice(str(p.id_proses),f'{p.versi.periode.mode} · Proses {p.id_proses} · versi {p.id_versi}') for p in processes]
     if request.method=='POST':
         if current_user.role!='penilai':abort(403)
         if form.validate_on_submit():
@@ -56,9 +56,9 @@ def activate(model_id):
 def export():
     from app.blueprints.wp import workbook_response
     experiments=db.session.scalars(select(EksperimenML).order_by(EksperimenML.id_eksperimen)).all()
-    rows=[['Eksperimen','Proses WP','Algoritma','Split','Random state','Accuracy','Macro F1','Validasi training F1']]
+    rows=[['Eksperimen','Proses WP','Mode','Protokol','Algoritma','Split','Random state','Accuracy','Macro F1','Validasi training F1']]
     for e in experiments:
-        rows.append([e.id_eksperimen,e.id_proses,e.algoritma,e.split,e.random_state,e.metrik.get('accuracy'),e.metrik.get('report',{}).get('macro avg',{}).get('f1-score'),e.metrik.get('metadata',{}).get('validation_macro_f1')])
+        rows.append([e.id_eksperimen,e.id_proses,e.proses.versi.periode.mode,e.proses.versi.protocol_reference,e.algoritma,e.split,e.random_state,e.metrik.get('accuracy'),e.metrik.get('report',{}).get('macro avg',{}).get('f1-score'),e.metrik.get('metadata',{}).get('validation_macro_f1')])
     class_rows=[['Eksperimen','Kelas','Precision','Recall','F1','Support']]
     matrices=[['Eksperimen','Aktual','Prediksi','Jumlah']]
     for e in experiments:

@@ -9,7 +9,7 @@ def active_version(period_id):
 
 
 def save_profile(period,user,form,alternative=None):
-    if period.status!='aktif':
+    if period.status!='aktif' or period.mode!='selection':
         raise ValueError('Pendaftaran hanya tersedia pada periode aktif.')
     if db.session.scalar(select(VersiKonfigurasi.id_versi).where(VersiKonfigurasi.id_periode==period.id_periode,VersiKonfigurasi.status=='disahkan')):
         raise ValueError('Kohort periode telah dibekukan. Pendaftaran tidak dapat diubah.')

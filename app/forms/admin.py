@@ -5,6 +5,7 @@ from app.forms.auth import email_format
 from wtforms.fields.choices import SelectChoice
 
 class PeriodForm(FlaskForm):
+    mode = SelectField('Mode kohort (tetap)', choices=[SelectChoice('selection','Seleksi beasiswa'),SelectChoice('research','Penelitian akademik')], default='selection')
     nama_periode = StringField('Nama periode', validators=[InputRequired(), Length(min=3, max=100)])
     status = SelectField('Status', choices=[SelectChoice('draft','Rancangan'),SelectChoice('aktif','Aktif'),SelectChoice('ditutup','Ditutup')])
     submit = SubmitField('Simpan periode')

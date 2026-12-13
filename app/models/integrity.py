@@ -22,10 +22,16 @@ def check_periods(session, context, instances):
             state = inspect(obj)
             if not state.persistent:
                 continue
+            if isinstance(obj, VersiKonfigurasi):
+                persisted=session.execute(__import__('sqlalchemy').select(VersiKonfigurasi.protocol_approved_at).where(VersiKonfigurasi.id_versi==obj.id_versi)).scalar_one_or_none()
+                if persisted and any(state.attrs[key].history.has_changes() for key in ['inclusion_policy','protocol_reference','protocol_approved_by','protocol_approved_at']):
+                    raise ValueError('Protokol disahkan tidak dapat diubah; klon versi baru.')
             if isinstance(obj, (ProsesWP, DetailProsesWP, HasilWP, Penilaian, ValidasiNarasumber)):
                 changed = obj in session.deleted or session.is_modified(obj, include_collections=False)
                 if changed:
                     raise ValueError('Riwayat proses, hasil dan penilaian tidak dapat ditimpa atau dilepas.')
+            if isinstance(obj, __import__('app.models.entities',fromlist=['PeriodeSeleksi']).PeriodeSeleksi) and state.attrs.mode.history.has_changes():
+                raise ValueError('Mode periode tidak dapat diubah; buat periode terpisah.')
             for key in ('id_periode', 'id_versi', 'id_bobot', 'id_kriteria'):
                 if key in state.attrs and state.attrs[key].history.has_changes():
                     raise ValueError('Referensi induk tersimpan tidak dapat dipindahkan.')

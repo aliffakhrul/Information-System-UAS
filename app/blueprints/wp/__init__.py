@@ -33,7 +33,7 @@ class ExpertForm(FlaskForm):
 @roles_required('penilai')
 def index():
     versions=db.session.scalars(select(VersiKonfigurasi).order_by(VersiKonfigurasi.id_versi.desc())).all()
-    form=RunForm();form.version.choices=[SelectChoice(str(v.id_versi),v.periode.nama_periode+' · versi '+str(v.nomor_versi)+' · '+v.status) for v in versions]
+    form=RunForm();form.version.choices=[SelectChoice(str(v.id_versi),v.periode.nama_periode+' · '+v.periode.mode+' · versi '+str(v.nomor_versi)+' · '+v.status) for v in versions]
     output=None
     if form.validate_on_submit():
         try:
@@ -90,7 +90,7 @@ def workbook_response(sheets,name):
 @roles_required('penilai','pimpinan')
 def export(process_id):
     process=db.get_or_404(ProsesWP,process_id);criteria,rows=historical_dataset(process)
-    metadata=[['Proses WP',process.id_proses],['Versi konfigurasi',process.id_versi],['Fitur',', '.join(c['code'] for c in criteria)],['Dilarang sebagai fitur','Kode, S, V, ranking, label'],['Interpretasi','Target meniru rekomendasi WP, bukan keputusan resmi'],['Kuota',process.versi.kuota],['Kebijakan seri',process.versi.kebijakan_seri]]
+    metadata=[['Mode',process.versi.periode.mode],['Protokol inklusi',process.versi.protocol_reference],['Proses WP',process.id_proses],['Versi konfigurasi',process.id_versi],['Fitur',', '.join(c['code'] for c in criteria)],['Dilarang sebagai fitur','Kode, S, V, ranking, label'],['Interpretasi','Target meniru rekomendasi WP, bukan keputusan resmi'],['Kuota',process.versi.kuota],['Kebijakan seri',process.versi.kebijakan_seri]]
     ml=[['kode_alternatif']+[c['code'] for c in criteria]+['label']]+[[r['code']]+[r['scores'][c['code']] for c in criteria]+[r['label']] for r in rows]
     ranking=[['Kode','S','V','Ranking','Label']]+[[r['code'],r['result'].vektor_s,r['result'].vektor_v,r['result'].ranking,r['label']] for r in rows]
     return workbook_response({'Metadata':metadata,'Dataset_ML':ml,'Ranking':ranking},f'beaselect-wp-{process_id}.xlsx')

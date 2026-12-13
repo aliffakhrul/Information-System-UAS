@@ -52,6 +52,8 @@ def assert_period_mutable(period_id):
 
 
 def save_profile(data, alternative=None):
+    if alternative is not None and alternative.research_source_key:
+        raise ValueError('Profil survei penelitian terkunci; revisi sumber harus ditinjau sebagai konflik, bukan ditimpa.')
     values=profile_values(data)
     period_id=integer(data.get('id_periode'),'Periode')
     assert_period_mutable(period_id)
@@ -123,6 +125,8 @@ def record_scores(alternative, data, evaluator):
             raise ValueError('Jawaban asli wajib diisi; tidak boleh dibuat otomatis.')
         rows.append(Penilaian(id_alternatif=alternative.id_alternatif,id_skala=scale.id_skala,
             id_user=evaluator.id_user,jawaban_asli=answer))
+    alternative.research_verified_version=None
+    alternative.research_verified_by=None;alternative.research_verified_at=None
     db.session.add_all(rows);db.session.flush()
     return rows
 

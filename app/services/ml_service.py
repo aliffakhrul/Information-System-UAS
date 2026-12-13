@@ -20,13 +20,16 @@ def root():
 
 def fingerprint(version):
     weights,criteria=configuration(version)
-    data={'version_id':version.id_versi,'criteria':criteria,'quota':version.kuota,'percent':str(version.persentase_kuota),'policy':version.kebijakan_seri,
+    data={'mode':version.periode.mode,'protocol':version.inclusion_policy,'protocol_reference':version.protocol_reference,'version_id':version.id_versi,'criteria':criteria,'quota':version.kuota,'percent':str(version.persentase_kuota),'policy':version.kebijakan_seri,
         'scales':[{ 'weight':w.id_bobot,'rows':[(s.id_skala,s.skor,s.deskripsi,str(s.batas_bawah),str(s.batas_atas),s.batas_atas_inklusif) for s in sorted(w.skala_penilaian,key=lambda x:x.skor)]} for w in weights]}
     return hashlib.sha256(json.dumps(data,sort_keys=True,default=str).encode()).hexdigest()
 
 
 def dataset(process):
     if process.versi.status!='disahkan':raise ValueError('Sumber WP belum disahkan.')
+    if process.versi.periode.mode=='research':
+        from app.services.research_protocol_service import approved
+        if not approved(process.versi):raise ValueError('Protokol penelitian sumber belum sah.')
     criteria,rows=historical_dataset(process)
     order=[c['code'] for c in criteria]
     records=[{'code':r['code'],'scores':r['scores'],'label':r['label']} for r in rows]
@@ -62,7 +65,7 @@ def _train(process,random_state):
     try:
         for result in scenarios:
             metadata={'configuration_fingerprint':fingerprint(process.versi),'version_id':process.id_versi,'process_id':process.id_proses,
-                'feature_order':order,'dataset_sha256':hashlib.sha256(json.dumps(records,sort_keys=True).encode()).hexdigest(),'sklearn_version':sklearn.__version__,'numpy_version':numpy.__version__,'scope':'agreement_with_full_cohort_wp_labels',
+                'feature_order':order,'dataset_sha256':hashlib.sha256(json.dumps(records,sort_keys=True).encode()).hexdigest(),'sklearn_version':sklearn.__version__,'numpy_version':numpy.__version__,'mode':process.versi.periode.mode,'scope':'academic_research_simulation' if process.versi.periode.mode=='research' else 'agreement_with_full_cohort_wp_labels',
                 'warnings':result['warnings'],'parameters':result['parameters'],'training_seconds':result['training_seconds'],
                 'validation_macro_f1':result.get('validation_macro_f1'),'validation_folds':result.get('validation_folds'),'validation_reason':result.get('validation_reason'),
                 'train_count':len(result['manifest']['train_codes']),'test_count':len(result['manifest']['test_codes'])}
@@ -118,14 +121,16 @@ def activate(model):
     if not eligible:raise ValueError('Validasi training belum memadai; aktivasi tidak diizinkan.')
     best=max(score(m) for m in eligible)
     if score(model) is None or score(model)<best:raise ValueError('Aktifkan model dengan macro F1 validasi training tertinggi, bukan berdasarkan testing.')
-    for other in db.session.scalars(select(ModelML).where(ModelML.status=='aktif')):other.status='nonaktif'
+    for other in db.session.scalars(select(ModelML).where(ModelML.status=='aktif')):
+        if other.eksperimen.proses.versi.periode.mode==model.eksperimen.proses.versi.periode.mode:other.status='nonaktif'
     model.status='aktif';db.session.commit()
 
 
-def active_model():
+def active_model(mode='selection'):
     changed=False;valid=[]
     for model in db.session.scalars(select(ModelML).where(ModelML.status=='aktif').order_by(ModelML.id_model.desc())):
-        if compatible(model):valid.append(model)
+        if compatible(model):
+            if model.eksperimen.proses.versi.periode.mode==mode:valid.append(model)
         else:model.status='nonaktif';changed=True
     if changed:db.session.commit()
     return valid[0] if valid else None

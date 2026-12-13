@@ -78,7 +78,7 @@ def test_http_upload_mapping_confirm_and_roles(app,tmp_path):
     data.update({'map_'+k:str(i) for i,k in enumerate(sample())})
     r=c.post(mapping_url+'/preview',data=data)
     assert r.status_code==302
-    review=r.location
+    review=r.location.split('?',1)[0]
     assert 'active_unverified' in c.get(review).text
     assert c.post(review+'/confirm',data={}).status_code==400
     assert c.post(review+'/confirm',data={'csrf_token':token(c,review),'confirm':'yes'}).status_code==302

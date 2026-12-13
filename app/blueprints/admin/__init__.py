@@ -124,7 +124,7 @@ def periods():
     form = PeriodForm()
     if form.validate_on_submit():
         try:
-            period = save_period(form.nama_periode.data, form.status.data)
+            period = save_period(form.nama_periode.data, form.status.data, mode=form.mode.data)
             return redirect(url_for('admin.edit_period', period_id=period.id_periode))
         except ValueError as error:
             flash(str(error))
@@ -137,6 +137,8 @@ def periods():
 def edit_period(period_id):
     period = db.get_or_404(PeriodeSeleksi,period_id)
     form = PeriodForm(obj=period)
+    if request.method=='POST' and form.mode.data!=period.mode:
+        flash('Mode periode tetap; buat periode baru untuk mode berbeda.');return redirect(url_for('admin.edit_period',period_id=period_id))
     if form.validate_on_submit():
         try:
             save_period(form.nama_periode.data,form.status.data,period)

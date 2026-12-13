@@ -51,6 +51,7 @@ class PeriodeSeleksi(db.Model):
     __tablename__ = "periode_seleksi"
     id_periode = pk()
     nama_periode = db.Column(db.String(100), nullable=False)
+    mode = db.Column(domain("periode_mode", "selection", "research"), nullable=False, default="selection", server_default="selection")
     status = db.Column(domain("periode_status", "draft", "aktif", "ditutup"), nullable=False, default="draft")
 
 
@@ -73,6 +74,11 @@ class VersiKonfigurasi(db.Model):
     status = db.Column(domain("versi_status", "draft", "disahkan"), nullable=False, default="draft")
     persentase_kuota = db.Column(db.Numeric(5, 2), nullable=False, default=40)
     kebijakan_seri = db.Column(db.String(255), nullable=False, default="penghasilan ASC, tanggungan DESC, kode_alternatif ASC")
+    inclusion_policy = db.Column(db.JSON, nullable=True)
+    protocol_reference = db.Column(db.String(255), nullable=True)
+    protocol_approved_by = fk("users.id_user", nullable=True)
+    protocol_approved_at = db.Column(db.DateTime, nullable=True)
+    protocol_approver = relation("User", "approved_protocols")
     periode = relation("PeriodeSeleksi", "versi_konfigurasi")
 
 
@@ -115,6 +121,7 @@ class Alternatif(db.Model):
     __tablename__ = "alternatif"
     __table_args__ = (db.UniqueConstraint("id_periode", "kode_alternatif"),
                       db.UniqueConstraint("id_periode", "id_user"),
+                      db.UniqueConstraint("id_periode", "research_source_key"),
                       db.CheckConstraint("ipk BETWEEN 0 AND 4", name="ck_alternatif_ipk"),
                       db.CheckConstraint("semester > 0", name="ck_alternatif_semester"))
     id_alternatif = pk()
@@ -130,8 +137,14 @@ class Alternatif(db.Model):
     ipk = db.Column(db.Numeric(3, 2), nullable=False)
     status_beasiswa = db.Column(domain("alternatif_beasiswa", "belum", "pernah", "sedang"), nullable=True)
     status_administrasi = db.Column(domain("alternatif_administrasi", "belum_diverifikasi", "perlu_perbaikan", "lolos", "tidak_lolos"), nullable=False, default="belum_diverifikasi")
+    research_source_key = db.Column(db.String(64), nullable=True)
+    research_response_hash = db.Column(db.String(64), nullable=True)
+    research_verified_by = fk("users.id_user", nullable=True)
+    research_verified_at = db.Column(db.DateTime, nullable=True)
+    research_verified_version = fk("versi_konfigurasi.id_versi", nullable=True)
+    research_verifier = db.relationship("User", foreign_keys=[research_verified_by])
     periode = relation("PeriodeSeleksi", "alternatif")
-    user = relation("User", "alternatif")
+    user = db.relationship("User", foreign_keys=[id_user], backref=db.backref("alternatif", passive_deletes="all"))
 
 
 class Persyaratan(db.Model):
