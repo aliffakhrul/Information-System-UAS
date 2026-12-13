@@ -5,7 +5,7 @@ core = Blueprint('core', __name__)
 
 @core.get('/')
 def index():
-    return render_template('core/index.html', modules=MODULES)
+    return render_template('public/landing.html')
 
 @core.get('/health')
 def health():
@@ -24,5 +24,6 @@ def register_blueprints(app):
     from app.blueprints.wp import bp as wp
     from app.blueprints.preprocessing import bp as preprocessing
     from app.blueprints.ml import bp as ml
-    for blueprint in (core, auth, admin, penilai, pimpinan, mahasiswa, registration, configuration, evaluation, wp, preprocessing, ml):
+    from app.blueprints.reports import bp as reports
+    for blueprint in (core, auth, admin, penilai, pimpinan, mahasiswa, registration, configuration, evaluation, wp, preprocessing, ml, reports):
         app.register_blueprint(blueprint)

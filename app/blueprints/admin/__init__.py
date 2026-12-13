@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, redirect, url_for, abort, flash
+from flask import Blueprint, render_template, redirect, url_for, abort, flash, request
 from flask_login import current_user
 from sqlalchemy import select, func
 from app.extensions import db
@@ -55,9 +55,14 @@ def index():
 @bp.get('/users')
 @roles_required('admin')
 def users():
-    page = db.paginate(select(User).order_by(User.id_user), max_per_page=50)
+    query=select(User)
+    search=request.args.get('q','').strip()
+    if search:query=query.where(db.or_(User.nama.ilike('%'+search+'%'),User.email.ilike('%'+search+'%')))
+    role=request.args.get('role','')
+    if role in {'admin','penilai','pimpinan','mahasiswa'}:query=query.where(User.role==role)
+    page = db.paginate(query.order_by(User.id_user), max_per_page=50)
     rows = [(u.id_user,u.nama,u.email,u.role,'Aktif' if u.is_active else 'Nonaktif') for u in page.items]
-    return render_template('admin/list.html', title='Pengguna', headings=['ID','Nama','Email','Role','Status'], rows=rows, form=None, page=page, note='Ubah melalui /admin/users/<id>/edit. Akun awal dibuat melalui CLI.')
+    return render_template('admin/list.html', title='Pengguna', headings=['ID','Nama','Email','Role','Status'], rows=rows, form=None, page=page, note='Pilih ID akun untuk mengubah role atau status. Administrator awal dibuat melalui CLI.')
 
 @bp.route('/users/<int:user_id>/edit', methods=['GET','POST'])
 @roles_required('admin')

@@ -1,5 +1,5 @@
 {% extends 'layouts/base.html' %}{% block content %}
-<h1>Pemetaan sumber</h1>
+<p class="eyebrow">IMPORT DATASET · LANGKAH 2</p><h1>Pemetaan sumber</h1><div class="alert">Preview tidak mengubah database. Pastikan persetujuan responden dipetakan, lalu periksa kategori dan alasan cleaning sebelum konfirmasi.</div>
 <form method="get"><label>Worksheet <select name="worksheet">{% for sheet in metadata.worksheets %}<option {% if worksheet==sheet %}selected{% endif %}>{{ sheet }}</option>{% endfor %}</select></label><label>Baris header <input name="header_row" type="number" min="1" max="100" value="{{ header_row }}"></label><button>Tampilkan header</button></form>
 <form method="post" action="{{ url_for('preprocessing.preview',upload_id=upload_id) }}">{{ form.hidden_tag() }}
 <input type="hidden" name="worksheet" value="{{ worksheet }}"><input type="hidden" name="header_row" value="{{ header_row }}">

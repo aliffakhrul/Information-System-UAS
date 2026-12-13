@@ -1,1 +1,42 @@
-{% extends 'layouts/base.html' %}{% block content %}<div class="auth-panel card"><p class="eyebrow">BEASELECT · AKUN LOKAL</p><h1>{{ title }}</h1><p class="subtle">Prototipe akademik. Akun mahasiswa tidak memberikan akses pengelolaan seleksi.</p><form method="post">{{ form.hidden_tag() }}{% for field in form if field.name not in ['csrf_token', 'submit'] %}<label for="{{ field.id }}">{{ field.label.text }}</label>{{ field(autocomplete='new-password' if register and field.type == 'PasswordField' else 'current-password' if field.type == 'PasswordField' else 'email' if field.name == 'email' else 'name') }}{% if field.type == 'PasswordField' %}<button type="button" class="password-toggle" data-password="{{ field.id }}" aria-pressed="false">Tampilkan kata sandi</button>{% endif %}{% for error in field.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}{% endfor %}<p>{{ form.submit(class_='button') }}</p></form><a href="{{ url_for('auth.login' if register else 'auth.register') }}">{{ 'Sudah punya akun? Masuk' if register else 'Belum punya akun? Daftar mahasiswa' }}</a></div>{% endblock %}
+{% extends 'layouts/public.html' %}
+{% block title %}{{ title }} — BeaSelect{% endblock %}
+{% block content %}
+<section class="public-container auth-layout">
+  <div class="auth-intro">
+    <p class="public-eyebrow">BEASELECT · AKUN LOKAL</p>
+    <h1>{{ 'Awali peluangmu dengan persiapan.' if register else 'Selamat datang kembali.' }}</h1>
+    <p>{{ 'Buat akun mahasiswa untuk memulai pendaftaran dan mengakses informasi seleksi yang tersedia.' if register else 'Masuk untuk melanjutkan aktivitas sesuai peran akunmu, dari pendaftaran hingga peninjauan seleksi.' }}</p>
+    <div class="auth-note"><h2>Satu akun, akses sesuai peran.</h2><p>Prototipe akademik. Akun mahasiswa tidak memberikan akses pengelolaan seleksi. Prediksi bukan keputusan penerimaan beasiswa.</p></div>
+    <a class="public-text-link" href="{{ url_for('core.index') }}">Kembali ke beranda</a>
+  </div>
+  <div class="auth-card">
+    <p class="public-eyebrow">{{ 'PENDAFTARAN MAHASISWA' if register else 'AKSES AKUN' }}</p>
+    <h2>{{ title }}</h2>
+    <p class="auth-description">{{ 'Lengkapi data berikut untuk membuat akun lokal.' if register else 'Gunakan email dan kata sandi akun yang terdaftar.' }}</p>
+    <form method="post" class="auth-form">
+      {{ form.hidden_tag() }}
+      {% for field in form if field.name not in ['csrf_token', 'submit'] %}
+      <div class="auth-field">
+        <label for="{{ field.id }}">{{ field.label.text }}</label>
+        {% set hint_id = field.id ~ '-hint' %}
+        {% set errors_id = field.id ~ '-errors' %}
+        {% set described = (hint_id ~ ' ' if register and field.name == 'password' else '') ~ (errors_id if field.errors else '') %}
+        {% set autocomplete = 'new-password' if register and field.type == 'PasswordField' else 'current-password' if field.type == 'PasswordField' else 'email' if field.name == 'email' else 'name' %}
+        {% if described %}
+          {{ field(class_='auth-input', autocomplete=autocomplete, **{'aria-invalid': 'true' if field.errors else 'false', 'aria-describedby': described.strip()}) }}
+        {% else %}
+          {{ field(class_='auth-input', autocomplete=autocomplete, **{'aria-invalid': 'true' if field.errors else 'false'}) }}
+        {% endif %}
+        {% if field.type == 'PasswordField' %}<button type="button" class="auth-password-toggle" data-password="{{ field.id }}" aria-controls="{{ field.id }}" aria-pressed="false">Tampilkan kata sandi</button>{% endif %}
+        {% if register and field.name == 'password' %}<p id="{{ hint_id }}" class="auth-hint">Gunakan 10–128 karakter untuk kata sandi akunmu.</p>{% endif %}
+        {% if field.errors %}<div id="{{ errors_id }}">{% for error in field.errors %}<p class="auth-error" role="alert">{{ error }}</p>{% endfor %}</div>{% endif %}
+      </div>
+      {% endfor %}
+      {% for error in form.csrf_token.errors %}<p class="auth-error" role="alert">{{ error }}</p>{% endfor %}
+      {{ form.submit(class_='public-button auth-submit') }}
+    </form>
+    <p class="auth-switch">{{ 'Sudah punya akun?' if register else 'Belum punya akun?' }} <a href="{{ url_for('auth.login' if register else 'auth.register') }}">{{ 'Masuk' if register else 'Daftar mahasiswa' }}</a></p>
+    <p class="auth-privacy">Gunakan data akunmu sendiri. Jangan membagikan kata sandi kepada siapa pun.</p>
+  </div>
+</section>
+{% endblock %}
