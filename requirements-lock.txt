@@ -3,6 +3,8 @@ alembic==1.20.1
 blinker==1.9.0
 click==8.5.1
 colorama==0.4.6
+et_xmlfile==2.0.0
+openpyxl==3.1.5
 Flask==3.1.2
 Flask-Login==0.6.3
 Flask-Migrate==4.1.0

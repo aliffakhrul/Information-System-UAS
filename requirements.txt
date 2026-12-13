@@ -8,3 +8,4 @@ Flask-WTF==1.2.2
 PyMySQL==1.1.2
 python-dotenv==1.2.1
 waitress==3.0.2
+openpyxl==3.1.5

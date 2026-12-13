@@ -1,0 +1,9 @@
+{% extends 'layouts/base.html' %}{% block content %}
+<h1>Pemetaan sumber</h1>
+<form method="get"><label>Worksheet <select name="worksheet">{% for sheet in metadata.worksheets %}<option {% if worksheet==sheet %}selected{% endif %}>{{ sheet }}</option>{% endfor %}</select></label><label>Baris header <input name="header_row" type="number" min="1" max="100" value="{{ header_row }}"></label><button>Tampilkan header</button></form>
+<form method="post" action="{{ url_for('preprocessing.preview',upload_id=upload_id) }}">{{ form.hidden_tag() }}
+<input type="hidden" name="worksheet" value="{{ worksheet }}"><input type="hidden" name="header_row" value="{{ header_row }}">
+<label>Versi konfigurasi <select name="version_id" required>{% for v in versions %}<option value="{{ v.id_versi }}">{{ v.periode.nama_periode }} / v{{ v.nomor_versi }}</option>{% endfor %}</select></label>
+<p>Pilih kolom sumber untuk setiap field. aktif/rumpun opsional; nilai kosong memerlukan verifikasi. Satu kolom tidak boleh dipakai dua kali.</p>
+{% for field in fields %}<p><label>{{ field }}{% if field in required %} *{% endif %} <select name="map_{{ field }}" {% if field in required %}required{% endif %}><option value="">Tidak dipetakan</option>{% for header in headers %}<option value="{{ loop.index0 }}" {% if header==field %}selected{% endif %}>{{ loop.index }} — {{ header }}</option>{% endfor %}</select></label></p>{% endfor %}
+<button>Pratinjau cleaning dan transformasi</button></form>{% endblock %}

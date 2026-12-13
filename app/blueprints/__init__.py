@@ -21,5 +21,7 @@ def register_blueprints(app):
     from app.blueprints.registration import bp as registration
     from app.blueprints.configuration import bp as configuration
     from app.blueprints.evaluation import bp as evaluation
-    for blueprint in (core, auth, admin, penilai, pimpinan, mahasiswa, registration, configuration, evaluation):
+    from app.blueprints.wp import bp as wp
+    from app.blueprints.preprocessing import bp as preprocessing
+    for blueprint in (core, auth, admin, penilai, pimpinan, mahasiswa, registration, configuration, evaluation, wp, preprocessing):
         app.register_blueprint(blueprint)

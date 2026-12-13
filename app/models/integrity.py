@@ -3,7 +3,7 @@ from sqlalchemy import event
 from sqlalchemy.orm import Session
 from app.models.entities import (Alternatif, Persyaratan, DokumenPendaftaran,
     Penilaian, SkalaPenilaian, BobotPeriode, VersiKonfigurasi, ProsesWP,
-    DetailProsesWP, HasilWP)
+    DetailProsesWP, HasilWP, ValidasiNarasumber)
 
 
 def parent(session, obj, relation, cls, key):
@@ -22,7 +22,7 @@ def check_periods(session, context, instances):
             state = inspect(obj)
             if not state.persistent:
                 continue
-            if isinstance(obj, (ProsesWP, DetailProsesWP, HasilWP, Penilaian)):
+            if isinstance(obj, (ProsesWP, DetailProsesWP, HasilWP, Penilaian, ValidasiNarasumber)):
                 changed = obj in session.deleted or session.is_modified(obj, include_collections=False)
                 if changed:
                     raise ValueError('Riwayat proses, hasil dan penilaian tidak dapat ditimpa atau dilepas.')
