@@ -1,0 +1,6 @@
+{% extends 'layouts/base.html' %}{% block content %}
+<h1>Preprocessing survei</h1>
+<p>Berkas dan manifest disimpan privat. Pratinjau tidak mengubah database. Impor hanya membuat alternatif belum diverifikasi, tanpa akun mahasiswa atau penilaian final.</p>
+<form method="post" enctype="multipart/form-data" action="{{ url_for('preprocessing.upload') }}">{{ form.hidden_tag() }}
+<label>Excel (.xlsx) / CSV UTF-8, maksimal 8 MB <input type="file" name="file" accept=".xlsx,.csv" required></label><button>Unggah dan pilih worksheet</button></form>
+{% endblock %}
