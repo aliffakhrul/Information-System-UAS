@@ -1,42 +1,30 @@
 # BeaSelect
 
-Sistem Pendukung Keputusan dan Prediksi Seleksi Penerima Beasiswa Internal Fakultas menggunakan Weighted Product dan Machine Learning.
+BeaSelect adalah aplikasi web akademik untuk mempelajari alur seleksi penerima beasiswa. Aplikasi menggabungkan metode **Weighted Product (WP)** untuk pemeringkatan dan model **Machine Learning** untuk membandingkan hasil klasifikasi. Aplikasi dibuat dengan Flask dan memiliki dua peran pengguna, yaitu **Admin** dan **User**.
 
-## Anggota Kelompok
+> Aplikasi ini merupakan demonstrasi akademik. Hasil simulasi atau prediksi bukan keputusan penerimaan beasiswa.
 
-| Nama | NIM | Tanggung Jawab |
-|---|---|---|
-| Faril Isra Albiansyah | 240605110087 | Project Leader & Weighted Product |
-| Muhammad Alif Mujaddid | 240605110082 | Backend & Database |
-| Alif Fakhrul Hakim | 240605110086 | Frontend & UI/UX |
-| Muhamad Kevin Dwi Arisandi | 240605110252 | Machine Learning |
+## Fitur
+
+- Beranda publik dan simulasi prediksi berdasarkan lima kriteria.
+- Pendaftaran akun User dan autentikasi.
+- Pengelolaan akun, periode seleksi, kriteria, bobot, dan skala penilaian oleh Admin.
+- Pengelolaan profil dan pendaftaran kandidat, pengisian kriteria, serta unggah berkas.
+- Pemeriksaan administrasi dan pencatatan nilai kandidat.
+- Perhitungan Weighted Product, peringkat, dan ekspor hasil.
+- Eksperimen model Machine Learning serta tampilan evaluasi.
+- Eksperimen individual dengan parameter yang diturunkan dari NIM.
 
 ## Teknologi
 
-- Python dan Flask
-- MySQL
-- SQLAlchemy
-- HTML, CSS, JavaScript
-- Bootstrap
-- Scikit-learn
-- Pandas dan NumPy
-- Chart.js
+- Python, Flask, Flask-SQLAlchemy, Flask-Migrate, dan Flask-WTF
+- SQLite untuk pengembangan lokal; MySQL/MariaDB juga didukung melalui konfigurasi lingkungan
+- scikit-learn, NumPy, dan openpyxl
+- HTML, CSS, dan JavaScript
 
-## Fitur Utama
+## Menjalankan secara lokal di Windows
 
-- Manajemen pengguna dan hak akses.
-- Manajemen kriteria, bobot, dan skala penilaian.
-- Import dan preprocessing dataset.
-- Perhitungan Weighted Product.
-- Ranking dan pelabelan alternatif.
-- Backpropagation dan Decision Tree.
-- Evaluasi Machine Learning.
-- Prediksi kelayakan beasiswa.
-- Ekspor laporan hasil seleksi.
-
-## Jalankan secara lokal di Windows
-
-Gunakan PowerShell dari folder proyek. SQLite menyediakan basis data lokal untuk demo. Dengan konfigurasi bawaan tanpa `BEASELECT_DB=sqlite`, aplikasi menggunakan pengaturan MySQL/MariaDB dari `.env`.
+Jalankan perintah berikut dari PowerShell pada folder proyek. Contoh ini menggunakan SQLite agar tidak perlu memasang server MySQL.
 
 ```powershell
 python -m venv .venv
@@ -47,28 +35,69 @@ $env:BEASELECT_DB = 'sqlite'
 .\.venv\Scripts\python.exe -m flask --app wsgi run
 ```
 
-Buka [BeaSelect](http://127.0.0.1:5000/). Perintah `create-admin` meminta nama, email, dan kata sandi. Jalankan sekali untuk menyiapkan akun Admin. Jika sudah punya akun Admin, langsung masuk dengan akun tersebut.
+Buka <http://127.0.0.1:5000/> di browser. Biarkan PowerShell yang menjalankan server tetap terbuka selama aplikasi digunakan. Untuk berhenti, tekan `Ctrl+C`.
 
-## Peran dan alur
+Perintah `create-admin` meminta email, nama, dan kata sandi dua kali. Kata sandi harus **10–128 karakter**, nama **2–120 karakter**, dan email harus berformat valid. Saat mengetik kata sandi, karakter tidak ditampilkan di terminal. Buat akun Admin hanya sekali pada database baru. User dapat mendaftar melalui halaman **Daftar akun**.
 
-- **Admin** mengelola akun, periode, kriteria, bobot, dan data. Dari dashboard, Admin dapat memverifikasi berkas, memberi penilaian, menjalankan WP, melatih model, serta membuka validasi narasumber dan laporan.
-- **User** mendaftar sendiri, mengunggah berkas, melihat status pengajuannya, dan menggunakan prediksi kelayakan. Simulasi publik juga tersedia dari beranda.
+Jika perintah dijalankan di PowerShell, gunakan format perintah di atas tanpa menambahkan `\` di ujung baris. Tanda `\` bukan pemisah baris PowerShell.
 
-Untuk basis data versi lama, hentikan server, cadangkan basis data, lalu jalankan `flask db upgrade` dengan konfigurasi basis data yang biasa dipakai. Akun Mahasiswa menjadi User. Akun Penilai dan Pimpinan menjadi User nonaktif untuk ditinjau Admin. Akun, kepemilikan pengajuan, dan identitas penulis penilaian tetap tersimpan. Akun lama dapat diaktifkan kembali dari menu **Pengguna** setelah ditinjau.
+## Dataset simulasi
 
-## Simulasi dengan dataset kelompok
+Beberapa halaman simulasi dan eksperimen individual memerlukan workbook Excel. Demi menjaga privasi, file dataset tidak disertakan di repository. Letakkan file yang telah mendapat izin untuk digunakan pada lokasi berikut:
 
-- Simpan workbook asli di `data/raw/dataset_beasiswa.xlsx`. Jalur simulasi membaca lembar `Jawaban Formulir 1`. File di folder tersebut diabaikan oleh Git.
-- Buka **Simulasi** untuk melihat ringkasan penyaringan, empat skenario evaluasi dan formulir prediksi yang dapat dipakai tanpa akun. Label prediksi memakai MLP 70:30 dengan seed 82. Ambang label uji berasal dari bagian latih.
-- Masuk sebagai Admin untuk membuka **Peringkat simulasi** dan mengunduh CSV. Modul membaca sumber dan menghitung ulang ketika isi workbook berubah.
-- Peringkat simulasi memakai kuota 40%. Dataset masih memerlukan verifikasi status aktif dan rumpun. Keterangan metode dan hasil dicatat pada `Laporan_BeaSelect_Final.docx`.
-
-## Uji simulasi
-
-```powershell
-.\.venv\Scripts\python.exe -m unittest discover -s tests -p test_survey_lab.py -v
+```text
+data/raw/dataset_beasiswa.xlsx
 ```
 
-Suite portal lama mencakup pengujian yang memerlukan MariaDB. Lihat `docs/BACKEND.md` untuk konfigurasinya.
+Buat folder `data/raw` jika belum ada. Jalur simulasi membaca sheet `Jawaban Formulir 1`. Pastikan nama sheet dan kolomnya sesuai dengan format dataset aplikasi. Berkas `.xlsx` diabaikan oleh Git, jadi jangan menghapus aturan tersebut atau mengunggah data pribadi ke repository publik.
 
-Project UAS Sistem Informasi — Teknik Informatika, UIN Maulana Malik Ibrahim Malang, 2026.
+## Alur penggunaan
+
+### Admin
+
+1. Masuk dengan akun Admin yang dibuat lewat perintah `create-admin`.
+2. Buat periode seleksi dari menu periode.
+3. Siapkan konfigurasi kriteria, bobot, skala penilaian, dan kuota.
+4. Kelola data pendaftaran, persyaratan, pemeriksaan berkas, dan penilaian.
+5. Jalankan WP atau eksperimen model dari halaman terkait, lalu tinjau hasilnya.
+
+### User
+
+1. Daftar dan masuk sebagai User.
+2. Buka menu pendaftaran untuk melengkapi data dan mengirim berkas sesuai persyaratan periode.
+3. Buka **Eksperimen individual** untuk menjalankan eksperimen berdasarkan NIM. Dataset simulasi harus sudah tersedia di lokasi yang dijelaskan di atas.
+4. Buka riwayat untuk melihat hasil eksperimen yang tersimpan.
+
+Pengguna juga dapat membuka halaman **Simulasi** publik untuk mencoba formulir prediksi tanpa masuk.
+
+## Konfigurasi database
+
+Pengaturan lokal membaca environment variable. Untuk memakai SQLite pada PowerShell:
+
+```powershell
+$env:BEASELECT_DB = 'sqlite'
+```
+
+Untuk MySQL/MariaDB, kosongkan `BEASELECT_DB`, salin `.env.example` menjadi `.env`, lalu isi `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, dan `SECRET_KEY`. Jangan commit file `.env`, kata sandi, atau kunci rahasia ke GitHub.
+
+Setelah mengubah skema database, jalankan migrasi dari folder proyek:
+
+```powershell
+.\.venv\Scripts\python.exe -m flask --app wsgi db upgrade
+```
+
+## Struktur proyek
+
+```text
+app/             Aplikasi Flask, blueprint, service, model, template, dan aset
+data/raw/        Dataset lokal yang tidak dilacak Git
+migrations/      Riwayat migrasi skema database
+scripts/         Skrip pendukung
+tests/           Pengujian otomatis
+instance/        Database dan berkas lokal aplikasi, tidak dilacak Git
+wsgi.py          Entry point Flask
+```
+
+## Lisensi dan penggunaan
+
+Proyek ini dibuat untuk tugas akademik Sistem Informasi, Program Studi Teknik Informatika, UIN Maulana Malik Ibrahim Malang. Cantumkan sumber data dan dokumentasi sesuai ketentuan perkuliahan apabila memakai atau mengembangkan proyek ini.

@@ -60,13 +60,28 @@ def ranking():
 @bp.get('/peringkat.csv')
 @roles_required('admin')
 def export():
-    data = study()
-    if not data:
+    """Download the current simulation ranking as a CSV file."""
+    simulation = study()
+    if not simulation:
         return ranking()
-    stream = StringIO()
-    writer = csv.writer(stream)
-    writer.writerow(['Peringkat', 'Kode', 'S', 'V', 'Label simulasi'])
-    for row in data['wp']['results']:
-        writer.writerow([row['ranking'], row['code'], row['vektor_s'], row['vektor_v'], row['label']])
-    return Response('\ufeff' + stream.getvalue(), mimetype='text/csv',
-                    headers={'Content-Disposition': 'attachment; filename=beaselect-peringkat.csv'})
+
+    csv_buffer = StringIO()
+    csv_writer = csv.writer(csv_buffer)
+    csv_writer.writerow(['Peringkat', 'Kode', 'S', 'V', 'Label simulasi'])
+
+    for result in simulation['wp']['results']:
+        csv_writer.writerow([
+            result['ranking'],
+            result['code'],
+            result['vektor_s'],
+            result['vektor_v'],
+            result['label'],
+        ])
+
+    return Response(
+        '\ufeff' + csv_buffer.getvalue(),
+        mimetype='text/csv',
+        headers={
+            'Content-Disposition': 'attachment; filename=beaselect-peringkat.csv',
+        },
+    )
