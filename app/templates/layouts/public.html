@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="BeaSelect, prototipe akademik pendukung seleksi beasiswa dengan Weighted Product dan Machine Learning.">
+  <title>{% block title %}BeaSelect — Seleksi beasiswa yang lebih terarah{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/fonts.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/public.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/beaselect.css') }}">
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body class="public-page">
+  <a class="public-skip" href="#public-main">Lewati ke konten utama</a>
+  <header class="public-header">
+    <div class="public-container public-header-inner">
+      <a class="public-brand" href="{{ url_for('core.index') }}" aria-label="BeaSelect — beranda">Bea<span>Select</span></a>
+      <nav class="public-nav" aria-label="Navigasi utama">
+        <a href="{{ url_for('survey_lab.index') }}" {% if request.endpoint == 'survey_lab.index' %}aria-current="page"{% endif %}>Simulasi</a>
+        <a href="{{ url_for('core.index') }}#alur">Alur layanan</a>
+      </nav>
+      <div class="public-header-actions">
+        {% if current_user.is_authenticated %}
+        <a class="public-button public-button-small" href="{{ url_for('admin.index' if current_user.role == 'admin' else 'user.index') }}">Dashboard</a>
+        {% else %}
+        <a class="public-login" href="{{ url_for('auth.login') }}">Masuk</a>
+        <a class="public-button public-button-small" href="{{ url_for('auth.register') }}">Daftar akun</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+  <main id="public-main" class="public-main" tabindex="-1">
+    {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}
+    <div class="public-container public-flashes" aria-label="Pesan aplikasi">{% for category, message in messages %}<p class="public-flash" role="status">{{ message }}</p>{% endfor %}</div>
+    {% endif %}{% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="public-footer">
+    <div class="public-container public-footer-inner"><a class="public-footer-brand" href="{{ url_for('core.index') }}">BeaSelect</a><nav aria-label="Navigasi footer"><a href="{{ url_for('survey_lab.index') }}">Simulasi</a><a href="{{ url_for('auth.login') }}">Masuk</a></nav></div>
+    <div class="public-container public-footer-note">Prototipe akademik · Bukan portal resmi penyelenggara beasiswa.</div>
+  </footer>
+</body>
+</html>

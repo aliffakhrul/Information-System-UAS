@@ -1,0 +1,4 @@
+{% extends 'layouts/base.html' %}{% block extra_head %}<link rel="stylesheet" href="{{ url_for('static',filename='css/results.css') }}">{% endblock %}
+{% block content %}<div class="results-page">
+<h1>Validasi independen · {{ code }}</h1><p>Mintalah keputusan narasumber tanpa memperlihatkan hasil WP. Isi hanya keputusan dan alasan yang benar-benar diberikan.</p><div class="card">{% for detail in details %}<p>{{ detail.penilaian.skala.bobot.kriteria.nama }}: {{ detail.penilaian.jawaban_asli }} · skor {{ detail.penilaian.skala.skor }}</p>{% endfor %}</div>
+<form method="post">{{ form.hidden_tag() }}{% for field in form if field.name not in ['csrf_token','submit'] %}{{ field.label }}{{ field() }}{% for e in field.errors %}<p class="field-error" role="alert">{{ e }}</p>{% endfor %}{% endfor %}<p>{{ form.submit(class_='button') }}</p></form></div>{% endblock %}

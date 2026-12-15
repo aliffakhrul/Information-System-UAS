@@ -1,0 +1,33 @@
+from flask import url_for
+from flask_login import current_user
+
+
+ADMIN_NAVIGATION = (
+    ('Dashboard', 'admin.index', 'layout-dashboard'),
+    ('Pengguna', 'admin.users', 'users'),
+    ('Periode seleksi', 'admin.periods', 'calendar'),
+    ('Kriteria dan bobot', 'configuration.index', 'sliders-horizontal'),
+    ('Data alternatif', 'evaluation.index', 'users'),
+    ('Impor dan pembersihan data', 'preprocessing.index', 'upload'),
+    ('Verifikasi berkas', 'registration.queue', 'clipboard-check'),
+    ('Weighted Product', 'wp.index', 'calculator'),
+    ('Machine Learning', 'ml.index', 'brain-circuit'),
+    ('Laporan dan validasi', 'reports.index', 'download'),
+    ('Peringkat simulasi', 'survey_lab.ranking', 'list-ordered'),
+)
+
+USER_NAVIGATION = (
+    ('Dashboard', 'user.index', 'layout-dashboard'),
+    ('Pendaftaran dan berkas', 'registration.index', 'file-text'),
+    ('Riwayat pendaftaran', 'user.applications', 'history'),
+    ('Eksperimen individual', 'user.individual_experiment', 'brain-circuit'),
+    ('Prediksi kelayakan', 'ml.prediction', 'sparkles'),
+    ('Simulasi', 'survey_lab.index', 'calculator'),
+)
+
+
+def navigation():
+    if not current_user.is_authenticated:
+        return []
+    entries = ADMIN_NAVIGATION if current_user.role == 'admin' else USER_NAVIGATION
+    return [(label, url_for(endpoint), icon) for label, endpoint, icon in entries]

@@ -1,0 +1,16 @@
+{% extends 'layouts/base.html' %}
+{% block title %}Profil alternatif · BeaSelect{% endblock %}
+{% block content %}
+<h1>{{ 'Edit' if alternative else 'Tambah' }} alternatif</h1>
+<p>Data tidak diketahui tetap kosong. Profil tidak otomatis menentukan kelulusan administrasi.</p>
+<form method="post">{{ form.hidden_tag() }}
+<label>Periode <select name="id_periode" required>{% for p in periods %}<option value="{{ p.id_periode }}" {% if values and values.id_periode|string == p.id_periode|string %}selected{% endif %}>{{ p.nama_periode }}</option>{% endfor %}</select></label>
+{% for field,label in [('kode_alternatif','Kode alternatif'),('fakultas','Fakultas'),('prodi','Program studi'),('semester','Semester'),('ipk','IPK')] %}
+<label>{{ label }} <input name="{{ field }}" required value="{{ values[field] if values and values[field] is not none else '' }}"></label>
+{% endfor %}
+{% for field,label,choices in [('sumber','Sumber',[('survei','Survei'),('pendaftaran','Pendaftaran')]),('rumpun','Rumpun',[('','Belum diketahui'),('saintek','Saintek'),('soshum','Soshum')]),('aktif','Status aktif',[('','Belum diketahui'),('1','Aktif'),('0','Tidak aktif')]),('status_beasiswa','Status beasiswa',[('','Belum diketahui'),('belum','Belum'),('pernah','Pernah'),('sedang','Sedang')])] %}
+<label>{{ label }} <select name="{{ field }}">{% for value,text in choices %}<option value="{{ value }}" {% if values and (values[field]|string == value or (field=='aktif' and ((values[field] is sameas true and value=='1') or (values[field] is sameas false and value=='0')))) %}selected{% endif %}>{{ text }}</option>{% endfor %}</select></label>
+{% endfor %}
+<button class="button" type="submit">Simpan profil</button></form>
+<a href="{{ url_for('evaluation.index') }}">Kembali ke daftar</a>
+{% endblock %}

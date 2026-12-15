@@ -1,0 +1,9 @@
+{% extends 'layouts/base.html' %}
+{% block content %}<h1>{{ alternative.kode_alternatif }}</h1>
+<dl>{% for label,value in [('Periode',alternative.periode.nama_periode),('Sumber',alternative.sumber),('Fakultas',alternative.fakultas),('Program studi',alternative.prodi),('Rumpun',alternative.rumpun),('Semester',alternative.semester),('Aktif',alternative.aktif),('IPK',alternative.ipk),('Beasiswa',alternative.status_beasiswa),('Administrasi',alternative.status_administrasi)] %}<dt>{{ label }}</dt><dd>{{ value if value is not none else 'Belum diketahui' }}</dd>{% endfor %}</dl>
+<a href="{{ url_for('evaluation.edit',id_alternatif=alternative.id_alternatif) }}">Edit profil</a>
+<p><a href="{{ url_for('evaluation.administration',id_alternatif=alternative.id_alternatif) }}">Tinjau administrasi</a> · <a href="{{ url_for('evaluation.scoring',id_alternatif=alternative.id_alternatif) }}">Tambah revisi penilaian</a></p>
+<h2>Dokumen administrasi</h2>{% for d in alternative.dokumen_pendaftaran %}<p><a href="{{ url_for('registration.download',document_id=d.id_dokumen) }}">{{ d.syarat.nama_syarat }}</a> — {{ d.status_verifikasi|status_label }} — {{ d.catatan or '' }}</p>{% else %}<p>Belum ada dokumen. Kelulusan tidak ditetapkan otomatis.</p>{% endfor %}
+<h2>Riwayat penilaian</h2>{% for n in alternative.penilaian|sort(attribute='id_nilai',reverse=true) %}<p>#{{ n.id_nilai }} · {{ n.skala.bobot.kriteria.nama }} · Versi {{ n.skala.bobot.versi.nomor_versi }} · {{ n.skala.skor }} · {{ n.jawaban_asli }} · {{ n.user.nama }} · {{ n.waktu_penilaian }}</p>{% else %}<p>Belum dinilai.</p>{% endfor %}
+<form method="post" action="{{ url_for('evaluation.delete',id_alternatif=alternative.id_alternatif) }}">{{ form.hidden_tag() }}<p>Hapus hanya tersedia jika tidak ada riwayat atau dokumen.</p><button type="submit">Hapus alternatif tanpa dependensi</button></form>
+<a href="{{ url_for('evaluation.index') }}">Kembali ke daftar</a>{% endblock %}

@@ -1,0 +1,88 @@
+{% extends 'layouts/public.html' %}
+{% block title %}Simulasi kelayakan · BeaSelect{% endblock %}
+{% block content %}
+<div class="public-container lab-page">
+  <header class="lab-header">
+    <div>
+      <p class="landing-kicker"><a href="{{ url_for('core.index') }}">Beranda</a> / Simulasi</p>
+      <h1>Simulasi kelayakan</h1>
+      <p>Prediksi pribadi dan evaluasi model berbasis survei BeaSelect.</p>
+      {% if data %}
+      <nav class="lab-jump" aria-label="Bagian simulasi">
+        <a href="#prediction-title">Isi formulir ↓</a>
+        <a href="#evaluasi">Evaluasi model ↓</a>
+      </nav>
+      {% endif %}
+    </div>
+    {% if current_user.is_authenticated and current_user.role == 'admin' %}
+    <a class="public-button public-button-outline" href="{{ url_for('survey_lab.ranking') }}">Lihat peringkat WP</a>
+    {% endif %}
+  </header>
+  {% if not data %}
+  <p class="alert" role="alert">Dataset simulasi belum dapat dibaca atau data yang tersedia belum cukup untuk melatih dua kelas.</p>
+  {% else %}
+  <div class="lab-grid">
+    <section class="lab-card" aria-labelledby="prediction-title">
+      <h2 id="prediction-title">Coba prediksi</h2>
+      <p>Masukkan lima kategori. Formulir ini tidak meminta identitas atau bobot.</p>
+      <form method="post" action="{{ url_for('survey_lab.index') }}#hasil-prediksi">
+        {{ form.hidden_tag() }}
+        <div class="lab-inputs">
+          {% for criterion, options in fields %}
+          <div>
+            <label for="{{ criterion.code }}">{{ criterion.name }}</label>
+            <select id="{{ criterion.code }}" name="{{ criterion.code }}" required>
+              <option value="">Pilih kategori</option>
+              {% for option in options %}
+              <option value="{{ loop.index }}" {% if values.get(criterion.code) == loop.index|string %}selected{% endif %}>{{ option }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          {% endfor %}
+        </div>
+        <button class="public-button" type="submit">Lihat prediksi <span aria-hidden="true">↗</span></button>
+      </form>
+      <div id="hasil-prediksi" aria-live="polite">
+        {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+        {% if prediction is not none %}
+        <div class="lab-result">
+          <p>Prediksi MLP 70:30</p>
+          <strong>{{ 'Layak' if prediction else 'Tidak layak' }} dalam simulasi</strong>
+          <p>Label mengikuti kriteria WP. Keputusan resmi tetap mengikuti verifikasi oleh penyelenggara.</p>
+        </div>
+        {% endif %}
+      </div>
+    </section>
+    <section class="lab-card lab-summary" aria-labelledby="data-title">
+      <h2 id="data-title">Ringkasan survei</h2>
+      <dl class="lab-stats">
+        <div><dt>Respons masuk</dt><dd>{{ data.counts.total }}</dd></div>
+        <div><dt>Memberi persetujuan</dt><dd>{{ data.counts.consented }}</dd></div>
+        <div><dt>Data lengkap</dt><dd>{{ data.counts.complete }}</dd></div>
+        <div><dt>Kandidat simulasi</dt><dd>{{ data.counts.included }}</dd></div>
+      </dl>
+      <p><strong>{{ data.wp.quota }} kandidat</strong> menempati kuota {{ quota }}% setelah pembulatan ke bawah.</p>
+      <p>Penyaringan memakai semester, status beasiswa, dan batas IPK minimum yang dapat diterapkan. Status aktif dan rumpun ilmu yang kosong masih perlu diverifikasi.</p>
+    </section>
+  </div>
+  <section class="lab-card lab-evaluation" id="evaluasi">
+    <h2>Evaluasi model</h2>
+    <p>Label uji mengikuti ambang WP dari data latih masing-masing split. Seed {{ seed }}.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Tabel evaluasi model">
+      <table>
+        <thead><tr><th>Model</th><th>Split</th><th>Latih / uji</th><th>Akurasi</th><th>F1 makro</th><th>Matriks 0–1</th></tr></thead>
+        <tbody>
+          {% for run in data.experiments %}
+          <tr><th scope="row">{{ run.model }}</th><td>{{ run.split }}</td><td>{{ run.train }} / {{ run.test }}</td>
+          <td>{{ '%.1f'|format(run.accuracy * 100)|replace('.', ',') }}%</td>
+          <td>{{ '%.3f'|format(run.f1)|replace('.', ',') }}</td>
+          <td>{{ run.matrix[0]|join(', ') }} / {{ run.matrix[1]|join(', ') }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="landing-caption">Baris matriks adalah kelas WP dan kolom adalah prediksi. Kelas 0 berarti tidak layak dalam simulasi, kelas 1 berarti layak.</p>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

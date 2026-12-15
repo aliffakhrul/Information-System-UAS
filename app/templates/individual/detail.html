@@ -1,0 +1,21 @@
+{% extends 'layouts/base.html' %}
+{% block title %}Hasil individual · BeaSelect{% endblock %}
+{% block content %}
+{% set result = experiment.hasil %}
+<div class="individual-page">
+  <p class="eyebrow"><a href="{{ url_for('user.individual_experiment') }}">← Riwayat saya</a></p>
+  <header class="dashboard-header"><div><p class="eyebrow">HASIL EKSPERIMEN INDIVIDUAL</p><h1>Hasil individual · {{ experiment.nim[-4:] }}</h1></div></header>
+  <section class="individual-meta"><article><small>Bobot C1–C5</small><strong>{{ experiment.parameter.weights|join(', ') }}</strong></article><article><small>Split dan random state</small><strong>{{ experiment.parameter.split }} · {{ experiment.parameter.random_state }}</strong></article><article><small>Data latih dan uji</small><strong>{{ result.train_count }} / {{ result.test_count }}</strong></article><article><small>Median S data latih</small><strong>{{ '%.9f'|format(result.threshold) }}</strong></article></section>
+  <section class="card individual-results"><h2>Perbandingan model</h2><p>Label 1 berarti nilai S minimal sebesar median S data latih. Kedua model menggunakan pembagian data yang sama.</p>
+    {% for model in result.models %}
+    <section class="individual-model"><h3>{{ model.name }}</h3><p>Akurasi <strong>{{ '%.4f'|format(model.accuracy) }}</strong> · F1 berbobot <strong>{{ '%.4f'|format(model.report['weighted avg']['f1-score']) }}</strong></p>
+      <div class="table-wrap"><table><thead><tr><th>Kelas WP</th><th>Presisi</th><th>Recall</th><th>F1</th><th>Jumlah uji</th></tr></thead><tbody>
+        {% for label in ['0','1'] %}{% set row=model.report[label] %}<tr><th>{{ label }}</th><td>{{ '%.4f'|format(row.precision) }}</td><td>{{ '%.4f'|format(row.recall) }}</td><td>{{ '%.4f'|format(row['f1-score']) }}</td><td>{{ row.support|int }}</td></tr>{% endfor %}
+        {% set macro=model.report['macro avg'] %}<tr><th>Makro</th><td>{{ '%.4f'|format(macro.precision) }}</td><td>{{ '%.4f'|format(macro.recall) }}</td><td>{{ '%.4f'|format(macro['f1-score']) }}</td><td>—</td></tr>
+      </tbody></table></div><p class="subtle">Confusion matrix · baris label WP aktual, kolom prediksi</p>
+      <div class="table-wrap"><table><thead><tr><th>Label WP</th><th>Prediksi 0</th><th>Prediksi 1</th></tr></thead><tbody>{% for row in model.confusion_matrix %}<tr><th>{{ loop.index0 }}</th><td>{{ row[0] }}</td><td>{{ row[1] }}</td></tr>{% endfor %}</tbody></table></div>
+    </section>{% endfor %}
+    <a href="{{ url_for('user.individual_experiment') }}">Kembali ke riwayat eksperimen</a>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'layouts/base.html' %}
+{% block content %}<h1>Penilaian {{ alternative.kode_alternatif }}</h1>
+<form method="post">{{ form.hidden_tag() }}
+{% if version %}<label>Versi konfigurasi terkini <select name="id_versi" required><option value="{{ version.id_versi }}">{{ version.periode.nama_periode }} · Versi {{ version.nomor_versi }} ({{ version.status|status_label }})</option></select></label>{% endif %}
+<p>Setiap penyimpanan menambahkan revisi baru. Salin jawaban asli tanpa mengubah isinya; jangan membuat jawaban untuk data yang tidak tersedia.</p>
+{% for w in weights %}<fieldset><legend>{{ w.kriteria.kode }} · {{ w.kriteria.nama }}</legend>
+<label>Skala <select name="skala_{{ w.id_kriteria }}" required><option value="">Pilih skala</option>{% for s in w.skala_penilaian|sort(attribute='skor') %}<option value="{{ s.id_skala }}" {% if request.form.get('skala_'~w.id_kriteria)==s.id_skala|string %}selected{% endif %}>{{ s.skor }} — {{ s.deskripsi }}</option>{% endfor %}</select></label>
+<label>Jawaban asli <textarea name="jawaban_{{ w.id_kriteria }}" required>{{ request.form.get('jawaban_'~w.id_kriteria,'') }}</textarea></label></fieldset>{% else %}<p>Belum ada konfigurasi/kriteria dalam periode ini.</p>{% endfor %}
+{% if weights %}<button type="submit">Simpan revisi baru</button>{% endif %}</form>
+<a href="{{ url_for('evaluation.detail',id_alternatif=alternative.id_alternatif) }}">Kembali</a>{% if version and alternative.periode.mode=='research' %}<form method="post" action="{{ url_for('research.verify',alternative_id=alternative.id_alternatif,version_id=version.id_versi) }}">{{ form.hidden_tag() }}<p>Setelah jawaban dan indikasi duplikasi ditinjau, verifikasi keanggotaan penelitian (bukan administrasi beasiswa).</p><button class="button secondary">Verifikasi kandidat penelitian</button></form>{% endif %}{% endblock %}

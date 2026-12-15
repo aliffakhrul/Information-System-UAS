@@ -1,0 +1,43 @@
+﻿# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+
+# Private dataset
+data/raw/
+data/private/
+data/processed/
+*.csv
+*.xlsx
+
+# Machine Learning
+*.pkl
+*.joblib
+
+# Application
+instance/
+uploads/
+logs/
+*.log
+
+# Generated artifacts and test coverage
+artifacts/
+exports/
+.coverage
+htmlcov/
+*.dump
+
+# OS
+.DS_Store
+Thumbs.db

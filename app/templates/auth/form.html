@@ -1,0 +1,35 @@
+{% extends 'layouts/public.html' %}
+{% block title %}{{ title }} — BeaSelect{% endblock %}
+{% block content %}
+<section class="public-container auth-layout">
+  <div class="auth-intro">
+    <a class="public-text-link" href="{{ url_for('core.index') }}">← Kembali ke beranda</a>
+    <h1>{{ 'Daftar sebagai mahasiswa' if register else 'Masuk ke BeaSelect' }}</h1>
+  </div>
+  <div class="auth-card">
+    <form method="post" class="auth-form">
+      {{ form.hidden_tag() }}
+      {% for field in form if field.name not in ['csrf_token', 'submit'] %}
+      <div class="auth-field">
+        <label for="{{ field.id }}">{{ field.label.text }}</label>
+        {% set hint_id = field.id ~ '-hint' %}
+        {% set errors_id = field.id ~ '-errors' %}
+        {% set described = (hint_id ~ ' ' if register and field.name == 'password' else '') ~ (errors_id if field.errors else '') %}
+        {% set autocomplete = 'new-password' if register and field.type == 'PasswordField' else 'current-password' if field.type == 'PasswordField' else 'email' if field.name == 'email' else 'name' %}
+        {% if described %}
+          {{ field(class_='auth-input', autocomplete=autocomplete, **{'aria-invalid': 'true' if field.errors else 'false', 'aria-describedby': described.strip()}) }}
+        {% else %}
+          {{ field(class_='auth-input', autocomplete=autocomplete, **{'aria-invalid': 'true' if field.errors else 'false'}) }}
+        {% endif %}
+        {% if field.type == 'PasswordField' %}<button type="button" class="auth-password-toggle" data-password="{{ field.id }}" aria-controls="{{ field.id }}" aria-pressed="false">Tampilkan kata sandi</button>{% endif %}
+        {% if register and field.name == 'password' %}<p id="{{ hint_id }}" class="auth-hint">Gunakan 10–128 karakter untuk kata sandi akunmu.</p>{% endif %}
+        {% if field.errors %}<div id="{{ errors_id }}">{% for error in field.errors %}<p class="auth-error" role="alert">{{ error }}</p>{% endfor %}</div>{% endif %}
+      </div>
+      {% endfor %}
+      {% for error in form.csrf_token.errors %}<p class="auth-error" role="alert">{{ error }}</p>{% endfor %}
+      {{ form.submit(class_='public-button auth-submit') }}
+    </form>
+    <p class="auth-switch">{{ 'Sudah punya akun?' if register else 'Belum punya akun?' }} <a href="{{ url_for('auth.login' if register else 'auth.register') }}">{{ 'Masuk' if register else 'Daftar mahasiswa' }}</a></p>
+  </div>
+</section>
+{% endblock %}

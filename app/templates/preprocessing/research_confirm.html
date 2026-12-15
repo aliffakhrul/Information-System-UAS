@@ -1,0 +1,37 @@
+{% extends 'layouts/base.html' %}
+{% block content %}
+<p class="eyebrow">IMPOR PENELITIAN • PROTOKOL DISETUJUI</p>
+<h1>Konfirmasi kandidat penelitian</h1>
+<div class="alert">Impor ini bukan kelulusan seleksi beasiswa. Kandidat disimpan sebagai <strong>belum_diverifikasi</strong>, tanpa nilai otomatis, tanpa akun mahasiswa, dan tanpa verifikasi penelitian otomatis.</div>
+<section class="card">
+  <h2>Protokol dan batas inklusi</h2>
+  <p>Referensi: <strong>{{ version.protocol_reference }}</strong> · Disetujui: {{ version.protocol_approved_at }} · Penyetuju: {{ version.protocol_approved_by }}</p>
+  <p>Persetujuan responden dan kelengkapan seluruh kriteria selalu wajib.</p>
+  <ul><li>Semester 3–7: {{ 'wajib' if version.inclusion_policy.get('semester') else 'tidak dibatasi protokol' }}</li><li>Tidak sedang menerima beasiswa: {{ 'wajib' if version.inclusion_policy.get('scholarship') else 'tidak dibatasi protokol' }}</li></ul>
+  <p>Status aktif/rumpun yang tidak diketahui tetap kosong. Jawaban identik tidak membuktikan orang yang sama. Timestamp sumber harus valid dan unik; konflik tidak ditimpa.</p>
+</section>
+{% set review_rows = rows if rows is defined else manifest.rows %}
+{% if result and result.conflicts %}<div class="alert" role="alert">Batch diblokir: belum ada kandidat baru disimpan. Perbaiki identitas sumber/konflik atau tinjau indikasi duplikasi sebelum mengirim ulang.</div>{% endif %}
+<form method="post"{% if confirm_url is defined %} action="{{ confirm_url }}"{% endif %}>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if manifest.manifest_id %}<input type="hidden" name="manifest_id" value="{{ manifest.manifest_id }}">{% endif %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Baris sumber</th><th>Inklusi penelitian</th><th>Identitas sumber</th><th>Hasil / indikasi duplikasi</th><th>Peninjauan eksplisit</th></tr></thead>
+    <tbody>{% for row in review_rows %}<tr>
+      <td>{{ row.source_row }}</td>
+      <td>{{ row.status }}{% if row.reasons %}<br>{{ row.reasons|join(', ') }}{% endif %}</td>
+      <td>{{ row.identity_status }}<br><code>{{ row.research_source_key or 'Identitas eksplisit diperlukan: timestamp kosong/tidak valid/ambigu' }}</code></td>
+      <td>{{ row.import_status|default(row.duplicate_status) }}{% if row.alternative_id %}<br>Alternatif #{{ row.alternative_id }}{% endif %}</td>
+      <td>{% if row.status == 'research_candidate' and row.identity_status == 'new' and row.duplicate_review_required %}
+        <label><input type="checkbox" name="reviewed_keys" value="{{ row.research_source_key }}" required> Saya telah meninjau sumber dan menyatakan respons ini berbeda walaupun jawabannya serupa.</label>
+      {% elif row.identity_status == 'existing' %}Respons sama sudah tersimpan; dilewati tanpa perubahan.
+      {% elif row.identity_status not in ['new', 'existing'] %}Konflik identitas harus diselesaikan; centang tidak dapat mengabaikannya.
+      {% else %}Tidak memerlukan pengakuan duplikasi.{% endif %}</td>
+    </tr>{% else %}<tr><td colspan="5">Tidak ada respons untuk ditinjau.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <p>Kandidat penelitian belum merupakan anggota dataset penilaian yang disahkan. Evaluator tetap harus memverifikasi tiap kandidat dan nilainya secara terpisah.</p>
+  <label><input type="checkbox" name="confirm" value="yes" required>Konfirmasi penyimpanan kandidat, bukan pengesahan hasil penelitian.</label>
+  {% if result %}<p>Status: {{ result.state }} · {{ result.counts }}</p>{% endif %}
+  <button type="submit" class="button">Simpan kandidat penelitian sesuai protokol</button>
+</form>
+{% endblock %}

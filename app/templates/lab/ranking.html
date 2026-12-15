@@ -1,0 +1,25 @@
+{% extends 'layouts/base.html' %}
+{% block title %}Peringkat simulasi · BeaSelect{% endblock %}
+{% block content %}
+<h1>Peringkat simulasi</h1>
+{% if data %}
+<p class="lead">{{ data.counts.included }} kandidat memenuhi penyaringan awal untuk simulasi. Sebanyak {{ data.wp.quota }} masuk kuota {{ quota }}%.</p>
+<div class="component-row">
+  <a class="button" href="{{ url_for('survey_lab.export') }}">Unduh CSV</a>
+  <a class="button secondary" href="{{ url_for('survey_lab.index') }}#evaluasi">Lihat evaluasi model</a>
+</div>
+<section class="table-wrap" tabindex="0" aria-label="Tabel peringkat simulasi">
+  <table>
+    <thead><tr><th>Peringkat</th><th>Kode</th><th>Vektor S</th><th>Vektor V</th><th>Label</th></tr></thead>
+    <tbody>
+      {% for row in data.wp.results %}
+      <tr><td>{{ row.ranking }}</td><th scope="row">{{ row.code }}</th><td>{{ '%.6f'|format(row.vektor_s)|replace('.', ',') }}</td><td>{{ '%.6f'|format(row.vektor_v)|replace('.', ',') }}</td>
+      <td><span class="badge {% if not row.label %}muted{% endif %}">{{ 'Layak' if row.label else 'Tidak layak' }}</span></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% else %}
+<p class="alert">Dataset simulasi belum tersedia.</p>
+{% endif %}
+{% endblock %}

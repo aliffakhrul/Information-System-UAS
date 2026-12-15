@@ -1,0 +1,26 @@
+{% extends 'layouts/base.html' %}
+{% block title %}Eksperimen individual · BeaSelect{% endblock %}
+{% block content %}
+<div class="individual-page">
+  <header class="dashboard-header">
+    <div><p class="eyebrow">PENGUJIAN PERSONAL</p><h1>Eksperimen individual</h1><p>Bobot, seed, dan pembagian data dihitung dari NIM kamu.</p></div>
+  </header>
+  <section class="card individual-start">
+    <h2>Jalankan eksperimen</h2>
+    <p>Masukkan NIM 12 digit. BeaSelect memakai dataset survei proyek untuk membandingkan Decision Tree dan MLP.</p>
+    <form method="post" class="individual-form">
+      {{ form.hidden_tag() }}
+      <label for="nim">NIM</label>
+      <input id="nim" name="nim" type="text" inputmode="numeric" autocomplete="off" pattern="[0-9]{12}" minlength="12" maxlength="12" placeholder="240605110086" required>
+      <button class="button" type="submit">Jalankan eksperimen</button>
+    </form>
+  </section>
+  <section class="card">
+    <h2>Riwayat eksperimen saya</h2>
+    <div class="table-wrap"><table><thead><tr><th>NIM</th><th>Bobot C1–C5</th><th>Split</th><th>Random state</th><th>Waktu</th><th>Hasil</th></tr></thead><tbody>
+      {% for item in history %}<tr><td>{{ item.nim }}</td><td>{{ item.parameter.weights|join(', ') }}</td><td>{{ item.parameter.split }}</td><td>{{ item.parameter.random_state }}</td><td>{{ item.waktu_eksperimen.strftime('%d-%m-%Y %H:%M') }}</td><td><a href="{{ url_for('user.individual_experiment_detail',experiment_id=item.id_eksperimen) }}">Buka hasil</a></td></tr>
+      {% else %}<tr><td colspan="6">Belum ada eksperimen. Isi NIM untuk memulai.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+</div>
+{% endblock %}

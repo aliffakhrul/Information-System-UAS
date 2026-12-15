@@ -1,0 +1,32 @@
+{% extends 'layouts/public.html' %}
+{% block content %}
+<section class="landing-hero">
+  <div class="public-container landing-grid">
+    <p class="landing-kicker">Beasiswa internal fakultas</p>
+    <h1>Simulasi kelayakan<br>beasiswa.</h1>
+    <p class="landing-lead">Masukkan lima nilai kriteria untuk melihat prediksi berdasarkan pemeringkatan Weighted Product.</p>
+    <a class="public-button" href="{{ url_for('survey_lab.index') }}">Mulai simulasi <span aria-hidden="true">↘</span></a>
+    <p class="landing-note">Keputusan penerimaan tetap pada penyelenggara.</p>
+  </div>
+</section>
+<section id="alur" class="public-container landing-workflows">
+  <div class="landing-directory">
+    <h2>Layanan BeaSelect</h2>
+    <div class="landing-options">
+      <a href="{{ url_for('auth.register') }}"><span><strong>Pendaftaran mahasiswa</strong><small>Buat akun, kirim berkas, dan pantau pengajuan.</small></span><span aria-hidden="true">↗</span></a>
+      <a href="{{ url_for('survey_lab.index') }}#evaluasi"><span><strong>Evaluasi model</strong><small>Bandingkan hasil MLP dan Decision Tree.</small></span><span aria-hidden="true">↗</span></a>
+      <a href="{{ url_for('auth.login') }}"><span><strong>Ruang petugas</strong><small>Kelola penilaian dan laporan seleksi.</small></span><span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+  <aside class="weight-board" aria-labelledby="weight-title">
+    <h2 id="weight-title">Bobot kriteria simulasi</h2>
+    <dl class="weight-list">
+      <div><dt>IPK</dt><dd>20%</dd></div>
+      <div><dt>Penghasilan keluarga</dt><dd>30%</dd></div>
+      <div><dt>Tanggungan keluarga</dt><dd>20%</dd></div>
+      <div><dt>Prestasi</dt><dd>15%</dd></div>
+      <div><dt>Organisasi</dt><dd>15%</dd></div>
+    </dl>
+  </aside>
+</section>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends 'layouts/base.html' %}
+{% block content %}
+{% set is_admin = current_user.role == 'admin' %}
+<div class="dashboard-header">
+  <div>
+    <h1>{{ 'Dashboard seleksi' if is_admin else 'Pendaftaran saya' }}</h1>
+    <p>{{ 'Kelola data sampai laporan seleksi.' if is_admin else 'Lihat status pengajuan dan lengkapi berkas beasiswa.' }}</p>
+  </div>
+  <a class="button" href="{{ url_for('preprocessing.index' if is_admin else 'registration.index') }}">
+    {{ 'Impor data survei' if is_admin else 'Lihat periode pendaftaran' }}
+  </a>
+</div>
+<div class="stat-grid">
+  {% for label, value in dashboard_stats %}
+  <article class="stat"><p>{{ label }}</p><strong>{{ value }}</strong></article>
+  {% endfor %}
+</div>
+<div class="dashboard-columns">
+  {% if is_admin %}
+  <section class="card">
+    <h2>Alur seleksi</h2>
+    <ol class="process-list">
+      {% for label, href in selection_steps %}
+      <li><span class="step-number">{{ loop.index }}</span><a href="{{ href }}">{{ label }}</a></li>
+      {% endfor %}
+    </ol>
+  </section>
+  <section class="card">
+    <h2>Konfigurasi terbaru</h2>
+    {% if latest_config %}
+    <p><a href="{{ url_for('configuration.version_detail', version_id=latest_config.id_versi) }}">{{ latest_config.periode.nama_periode }} · Versi {{ latest_config.nomor_versi }}</a> · {{ latest_config.status|status_label }}</p>
+    {% else %}
+    <p>Belum ada konfigurasi. <a href="{{ url_for('admin.periods') }}">Kelola periode</a></p>
+    {% endif %}
+    <h2>Perhitungan terbaru</h2>
+    {% for process in recent_processes %}
+    <p><a href="{{ url_for('wp.detail', process_id=process.id_proses) }}">{{ process.versi.periode.nama_periode }} · Proses {{ process.id_proses }}</a></p>
+    {% else %}
+    <p>Belum ada proses WP tersimpan.</p>
+    {% endfor %}
+  </section>
+  {% else %}
+  <section class="card">
+    <h2>Pengajuan terbaru</h2>
+    {% for application in applications %}
+    <div class="section-heading">
+      <div><a href="{{ url_for('registration.detail', alternative_id=application.id_alternatif) }}">{{ application.periode.nama_periode }}</a><p>{{ application.kode_alternatif }}</p></div>
+      <span class="badge">{{ application.status_administrasi|status_label }}</span>
+    </div>
+    {% else %}
+    <p>Belum ada pengajuan.</p>
+    {% endfor %}
+    <a href="{{ url_for('user.applications') }}">Lihat semua pengajuan</a>
+  </section>
+  <section class="card">
+    <h2>Periode aktif</h2>
+    {% for period in periods %}
+    <p><a href="{{ url_for('registration.profile', period_id=period.id_periode) }}">{{ period.nama_periode }}</a></p>
+    {% else %}
+    <p>Pendaftaran belum dibuka.</p>
+    {% endfor %}
+    <a class="button secondary" href="{{ url_for('survey_lab.index') }}">Coba simulasi</a>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
