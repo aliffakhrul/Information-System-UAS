@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.extensions import db
 
-USER_ROLES = ("admin", "user")
+USER_ROLES = ("admin", "user", "penilai", "pimpinan")
 
 
 def pk():

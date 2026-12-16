@@ -14,7 +14,7 @@
       </nav>
       {% endif %}
     </div>
-    {% if current_user.is_authenticated and current_user.role == 'admin' %}
+    {% if current_user.is_authenticated and current_user.role in ('admin', 'penilai', 'pimpinan') %}
     <a class="public-button public-button-outline" href="{{ url_for('survey_lab.ranking') }}">Lihat peringkat WP</a>
     {% endif %}
   </header>

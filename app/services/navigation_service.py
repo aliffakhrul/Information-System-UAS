@@ -27,8 +27,32 @@ USER_NAVIGATION = (
 )
 
 
+PENILAI_NAVIGATION = (
+    ('Dashboard', 'penilai.index', 'layout-dashboard'),
+    ('Data alternatif', 'evaluation.index', 'users'),
+    ('Verifikasi berkas', 'registration.queue', 'clipboard-check'),
+    ('Weighted Product', 'wp.index', 'calculator'),
+    ('Machine Learning', 'ml.index', 'brain-circuit'),
+    ('Laporan dan validasi', 'reports.index', 'download'),
+    ('Peringkat simulasi', 'survey_lab.ranking', 'list-ordered'),
+)
+
+PIMPINAN_NAVIGATION = (
+    ('Dashboard', 'pimpinan.index', 'layout-dashboard'),
+    ('Analitik periode', 'admin.insights', 'chart-no-axes-column-increasing'),
+    ('Laporan dan validasi', 'reports.index', 'download'),
+    ('Machine Learning', 'ml.index', 'brain-circuit'),
+    ('Peringkat simulasi', 'survey_lab.ranking', 'list-ordered'),
+)
+
+ROLE_NAVIGATION = {
+    'admin': ADMIN_NAVIGATION, 'user': USER_NAVIGATION,
+    'penilai': PENILAI_NAVIGATION, 'pimpinan': PIMPINAN_NAVIGATION,
+}
+
+
 def navigation():
     if not current_user.is_authenticated:
         return []
-    entries = ADMIN_NAVIGATION if current_user.role == 'admin' else USER_NAVIGATION
+    entries = ROLE_NAVIGATION.get(current_user.role, ())
     return [(label, url_for(endpoint), icon) for label, endpoint, icon in entries]

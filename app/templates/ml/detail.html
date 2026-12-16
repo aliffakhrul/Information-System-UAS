@@ -14,7 +14,7 @@
 <div class="table-wrap"><table class="results-heatmap"><caption>Aktual pada baris; prediksi pada kolom. 0 = Tidak Layak, 1 = Layak menurut WP.</caption><thead><tr><th>Aktual / Prediksi</th><th>0</th><th>1</th></tr></thead><tbody>{% for row in experiment.metrik.confusion_matrix %}{% set actual=loop.index0 %}<tr><th scope="row">{{ actual }}</th>{% for value in row %}<td class="{{ 'results-cell-correct' if actual==loop.index0 else 'results-cell-error' }} {{ 'results-cell-zero' if value==0 else '' }}">{{ value }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
 <details class="results-panel"><summary>Metadata teknis lengkap</summary><pre>{{ experiment.metrik.metadata|tojson(indent=2) }}</pre></details>
 <details class="results-panel"><summary>Manifest pembagian aktual</summary><pre>{{ experiment.manifest_split|tojson(indent=2) }}</pre></details>{% for m in experiment.model_ml %}
-<section class="card"><p>Model {{ m.id_model }} · {{ m.status|status_label }}</p>{% if current_user.role=='admin' %}
+<section class="card"><p>Model {{ m.id_model }} · {{ m.status|status_label }}</p>{% if current_user.role in ('admin', 'penilai') %}
 <form method="post" action="{{ url_for('ml.activate',model_id=m.id_model) }}">{{ form.hidden_tag() }}<button class="button">Aktifkan jika kompatibel dan validasi training terbaik</button></form>{% endif %}</section>{% endfor %}</div>{% endblock %}
 {% block scripts %}
 <script defer src="{{ url_for('static',filename='vendor/chartjs/chart.umd.js') }}"></script>

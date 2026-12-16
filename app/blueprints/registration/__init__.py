@@ -88,7 +88,7 @@ def upload(alternative_id):
     return render_template('registration/form.html',title='Unggah persyaratan',form=form,upload=True)
 
 @bp.get('/dokumen/<int:document_id>/download')
-@roles_required('user', 'admin')
+@roles_required('user', 'admin', 'penilai')
 def download(document_id):
     document=db.get_or_404(DokumenPendaftaran,document_id)
     if current_user.role=='user' and document.alternatif.id_user!=current_user.id_user:abort(404)
@@ -98,7 +98,7 @@ def download(document_id):
     return response
 
 @bp.route('/dokumen/<int:document_id>/verifikasi',methods=['GET','POST'])
-@roles_required('admin')
+@roles_required('admin', 'penilai')
 def verify(document_id):
     document=db.get_or_404(DokumenPendaftaran,document_id)
     form=VerificationForm(catatan=document.catatan)
@@ -111,7 +111,7 @@ def verify(document_id):
     return render_template('registration/form.html',title='Verifikasi dokumen',form=form,document=document)
 
 @bp.get('/verifikasi')
-@roles_required('admin')
+@roles_required('admin', 'penilai')
 def queue():
     page=db.paginate(select(DokumenPendaftaran).order_by(DokumenPendaftaran.id_dokumen.desc()),per_page=20,max_per_page=50)
     return render_template('registration/queue.html',page=page)

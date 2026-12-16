@@ -99,8 +99,8 @@ def scoring_weights(version):
 
 
 def record_scores(alternative, data, evaluator):
-    if evaluator.role!='admin' or not evaluator.is_active:
-        raise ValueError('Hanya Admin aktif dapat menilai.')
+    if evaluator.role not in ('admin', 'penilai') or not evaluator.is_active:
+        raise ValueError('Admin atau Penilai aktif diperlukan.')
     assert_period_mutable(alternative.id_periode)
     version=current_version(alternative)
     if version is None or integer(data.get('id_versi'),'Versi')!=version.id_versi:

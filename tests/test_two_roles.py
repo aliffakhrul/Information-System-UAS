@@ -46,5 +46,5 @@ def test_admin_and_user_workflows():
 
     for path in ('/pendaftaran/', '/ml/prediksi'):
         assert user.get(path).status_code == 200, path
-    assert 'value="penilai"' not in admin.get('/admin/users').text
-    assert 'value="pimpinan"' not in admin.get('/admin/users').text
+    assert 'value="penilai"' in admin.get('/admin/users').text
+    assert 'value="pimpinan"' in admin.get('/admin/users').text

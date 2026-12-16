@@ -1,0 +1,12 @@
+{% extends 'layouts/base.html' %}
+{% block content %}
+<div class="dashboard-header"><div><h1>{{ title }}</h1></div></div>
+<section class="card">
+  <h2>Menu seleksi</h2>
+  <ol class="process-list">
+    {% for label, href in entries %}
+    <li><span class="step-number">{{ loop.index }}</span><a href="{{ href }}">{{ label }}</a></li>
+    {% endfor %}
+  </ol>
+</section>
+{% endblock %}
