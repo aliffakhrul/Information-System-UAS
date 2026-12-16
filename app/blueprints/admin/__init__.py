@@ -62,10 +62,13 @@ def insight_periods():
     periods = db.session.scalars(
         select(PeriodeSeleksi).order_by(PeriodeSeleksi.id_periode.desc())
     ).all()
-    requested_id = request.args.get('period_id', type=int)
-    period = next((item for item in periods if item.id_periode == requested_id), None)
-    if period is None and periods:
-        period = next((item for item in periods if item.status == 'aktif'), periods[0])
+    if 'period_id' in request.args:
+        requested_id = request.args.get('period_id', type=int)
+        period = next((item for item in periods if item.id_periode == requested_id), None)
+        if period is None:
+            abort(404)
+    else:
+        period = next((item for item in periods if item.status == 'aktif'), periods[0]) if periods else None
     return periods, period
 
 

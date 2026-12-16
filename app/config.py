@@ -10,12 +10,14 @@ def settings(environment):
     testing = environment == 'testing'
     local_sqlite = os.getenv('BEASELECT_DB') == 'sqlite'
     secret = os.getenv('SECRET_KEY') or secrets.token_hex(32)
-    database_url = URL.create(
-        'mysql+pymysql', username=os.getenv('DB_USER', 'beaselect_app'),
-        password=os.getenv('DB_PASSWORD', ''), host=os.getenv('DB_HOST', '127.0.0.1'),
-        port=int(os.getenv('DB_PORT', '3306')), database=os.getenv('DB_NAME', 'beaselect_db'),
-        query={'charset': 'utf8mb4'},
-    )
+    database_url = None
+    if not (testing or local_sqlite):
+        database_url = URL.create(
+            'mysql+pymysql', username=os.getenv('DB_USER', 'beaselect_app'),
+            password=os.getenv('DB_PASSWORD', ''), host=os.getenv('DB_HOST', '127.0.0.1'),
+            port=int(os.getenv('DB_PORT', '3306')), database=os.getenv('DB_NAME', 'beaselect_db'),
+            query={'charset': 'utf8mb4'},
+        )
     return dict(
         TESTING=testing, DEBUG=False, SECRET_KEY=secret,
         APP_ENV=environment,
