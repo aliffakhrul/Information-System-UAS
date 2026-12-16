@@ -1,4 +1,4 @@
-from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP, localcontext
 
 
 def number(value, places=2):
@@ -11,9 +11,12 @@ def number(value, places=2):
             return '—'
 
         places = int(places)
-        decimal_value = decimal_value.quantize(
-            Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP
-        )
+        integer_digits = max(decimal_value.adjusted() + 1, 1)
+        with localcontext() as context:
+            context.prec = max(context.prec, integer_digits + abs(places) + 2)
+            decimal_value = decimal_value.quantize(
+                Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP
+            )
         rendered = f'{decimal_value:,.{places}f}'
         if '.' in rendered:
             rendered = rendered.rstrip('0').rstrip('.')
