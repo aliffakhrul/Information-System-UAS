@@ -6,6 +6,10 @@ from functools import lru_cache
 from hashlib import sha256
 from io import BytesIO
 from types import SimpleNamespace
+from zipfile import BadZipFile
+from xml.etree.ElementTree import ParseError
+
+from openpyxl.utils.exceptions import InvalidFileException
 
 from openpyxl import load_workbook
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
@@ -56,7 +60,10 @@ def survey_version():
 
 
 def read_cohort(source):
-    workbook = load_workbook(BytesIO(source), read_only=True, data_only=True, keep_links=False)
+    try:
+        workbook = load_workbook(BytesIO(source), read_only=True, data_only=True, keep_links=False)
+    except (BadZipFile, InvalidFileException, ParseError, KeyError) as error:
+        raise ValueError('Dataset bukan workbook Excel yang valid atau berkas rusak.') from error
     counts = Counter()
     rows = []
     version = survey_version()
@@ -90,6 +97,8 @@ def read_cohort(source):
             counts['unverified'] += int(profile['aktif'] is None or profile['rumpun'] is None)
             rows.append(dict(id=index, code=f'BS-{index - 1:03}',
                              scores={code: row['scores'][code]['score'] for code in FEATURES}))
+    except (BadZipFile, InvalidFileException, ParseError) as error:
+        raise ValueError('Dataset Excel tidak dapat dibaca karena berkas rusak.') from error
     finally:
         workbook.close()
     return rows, dict(counts, included=len(rows))
