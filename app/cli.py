@@ -1,5 +1,5 @@
 import click
-from sqlalchemy import select
+from sqlalchemy import func, select
 from werkzeug.security import generate_password_hash
 from app.extensions import db
 
@@ -11,12 +11,14 @@ def register_cli(app):
     @click.password_option(confirmation_prompt=True)
     def create_admin(email, nama, password):
         from app.models import User
-        from app.forms.auth import email_format
         import re
         email = email.strip().lower()
         if not re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+', email) or not 10 <= len(password) <= 128 or not 2 <= len(nama.strip()) <= 120:
             raise click.ClickException('Email, nama atau panjang kata sandi tidak valid.')
-        if db.session.scalar(select(User).where(User.email == email)):
+        existing_email = db.session.scalar(
+            select(User.id_user).where(func.lower(func.trim(User.email)) == email)
+        )
+        if existing_email:
             raise click.ClickException('Email sudah digunakan; akun tidak diubah.')
         db.session.add(User(email=email, nama=nama.strip(), role='admin', is_active=True,
                             password_hash=generate_password_hash(password)))
