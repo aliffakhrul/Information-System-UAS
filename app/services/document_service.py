@@ -73,4 +73,12 @@ def verify_document(document,status,note):
     # Document acceptance is NOT administrative eligibility.
     if status=='tidak_valid':
         alternative.status_administrasi='perlu_perbaikan'
+    elif alternative.status_administrasi=='perlu_perbaikan':
+        other_invalid=db.session.scalar(select(DokumenPendaftaran.id_dokumen).where(
+            DokumenPendaftaran.id_alternatif==alternative.id_alternatif,
+            DokumenPendaftaran.id_dokumen!=document.id_dokumen,
+            DokumenPendaftaran.status_verifikasi=='tidak_valid',
+        ).limit(1))
+        if other_invalid is None:
+            alternative.status_administrasi='belum_diverifikasi'
     db.session.commit()
