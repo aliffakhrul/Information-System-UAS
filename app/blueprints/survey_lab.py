@@ -51,14 +51,14 @@ def index():
 
 
 @bp.get('/peringkat')
-@roles_required('admin')
+@roles_required('admin', 'penilai', 'pimpinan')
 def ranking():
     data = study()
     return render_template('lab/ranking.html', data=data, quota=QUOTA), (200 if data else 503)
 
 
 @bp.get('/peringkat.csv')
-@roles_required('admin')
+@roles_required('admin', 'penilai', 'pimpinan')
 def export():
     """Download the current simulation ranking as a CSV file."""
     simulation = study()

@@ -18,7 +18,7 @@ def test_create_normalizes_and_hashes(app):
     assert check_password_hash(created.password_hash, 'Secure-test-123')
 
 
-@pytest.mark.parametrize('role', ['admin', 'penilai', 'pimpinan', 'mahasiswa'])
+@pytest.mark.parametrize('role', ['admin', 'penilai', 'pimpinan', 'user'])
 @pytest.mark.parametrize('active', [True, False])
 def test_create_roles_and_status(app, role, active):
     from app.services.user_service import create_user
@@ -87,11 +87,11 @@ def test_admin_can_demote_other_with_remaining_admin(app):
 
 def test_service_actor_must_be_active_admin(app):
     from app.services.user_service import update_user
-    target = user('mahasiswa', 'target')
+    target = user('user', 'target')
     for actor in [user('penilai', 'actor'), user('admin', 'inactive', active=False)]:
         with pytest.raises(ValueError):
             update_user(target, target.nama, target.email, 'admin', True, actor)
-    assert target.role == 'mahasiswa'
+    assert target.role == 'user'
 
 
 def test_reset_hash_and_password_bounds(app):
@@ -147,9 +147,9 @@ def test_user_templates_render(app):
             assert target.password_hash not in html
 
 
-@pytest.mark.parametrize('role', ['penilai', 'pimpinan', 'mahasiswa'])
+@pytest.mark.parametrize('role', ['penilai', 'pimpinan', 'user'])
 def test_http_user_management_role_guard(app, role):
-    target = user('mahasiswa', 'target')
+    target = user('user', 'target')
     c = app.test_client()
     login(c, user(role, 'actor'))
     for path in ['/admin/users/new', f'/admin/users/{target.id_user}/edit', f'/admin/users/{target.id_user}/reset-password']:
@@ -189,6 +189,6 @@ def test_http_self_protection(app):
     c = app.test_client()
     login(c, actor)
     path = f'/admin/users/{actor.id_user}/edit'
-    response = c.post(path, data={'csrf_token': token(c, path), 'nama': actor.nama, 'email': actor.email, 'role': 'mahasiswa', 'status': 'nonaktif'})
+    response = c.post(path, data={'csrf_token': token(c, path), 'nama': actor.nama, 'email': actor.email, 'role': 'user', 'status': 'nonaktif'})
     assert response.status_code == 200
     assert actor.role == 'admin' and actor.is_active

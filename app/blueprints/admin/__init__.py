@@ -73,7 +73,7 @@ def insight_periods():
 
 
 @bp.get('/insights')
-@roles_required('admin')
+@roles_required('admin', 'pimpinan')
 def insights():
     from app.services.insights_service import period_insights
 
@@ -85,7 +85,7 @@ def insights():
 
 
 @bp.get('/insights/export.csv')
-@roles_required('admin')
+@roles_required('admin', 'pimpinan')
 def insights_export():
     from app.services.insights_service import period_insights
 

@@ -59,7 +59,7 @@ def run_wp(version_id,evaluator,persist=False):
     from app.domain.wp.engine import calculate
     version=db.session.scalar(select(VersiKonfigurasi).where(VersiKonfigurasi.id_versi==version_id).with_for_update().execution_options(populate_existing=True))
     if version is None:raise ValueError('Versi konfigurasi tidak ditemukan.')
-    if evaluator.role!='admin' or not evaluator.is_active:raise ValueError('Admin aktif diperlukan.')
+    if evaluator.role not in ('admin', 'penilai') or not evaluator.is_active:raise ValueError('Admin atau Penilai aktif diperlukan.')
     criteria,rows=matrix(version)
     selected=[r for r in rows if r['eligible']]
     if not selected:raise ValueError('Belum ada alternatif dengan administrasi dan penilaian final yang sah.')

@@ -30,7 +30,7 @@ class ExpertForm(FlaskForm):
     submit=SubmitField('Simpan keputusan dan buka perbandingan')
 
 @bp.route('/',methods=['GET','POST'])
-@roles_required('admin')
+@roles_required('admin', 'penilai')
 def index():
     versions=db.session.scalars(select(VersiKonfigurasi).order_by(VersiKonfigurasi.id_versi.desc())).all()
     form=RunForm();form.version.choices=[SelectChoice(str(v.id_versi),v.periode.nama_periode+' · '+v.periode.mode+' · versi '+str(v.nomor_versi)+' · '+v.status) for v in versions]
@@ -44,7 +44,7 @@ def index():
     return render_template('wp/index.html',form=form,output=output,processes=processes,versions=versions)
 
 @bp.get('/matriks/<int:version_id>')
-@roles_required('admin')
+@roles_required('admin', 'penilai')
 def decision_matrix(version_id):
     version=db.get_or_404(VersiKonfigurasi,version_id)
     criteria,rows=matrix(version)
@@ -55,7 +55,7 @@ def decision_matrix(version_id):
     return render_template('wp/matrix.html',version=version,criteria=criteria,rows=rows[(page-1)*20:page*20],total=len(rows),page=page)
 
 @bp.get('/proses/<int:process_id>')
-@roles_required('admin')
+@roles_required('admin', 'penilai', 'pimpinan')
 def detail(process_id):
     process=db.get_or_404(ProsesWP,process_id)
     criteria,rows=historical_dataset(process)
@@ -87,7 +87,7 @@ def workbook_response(sheets,name):
     return response
 
 @bp.get('/proses/<int:process_id>/export')
-@roles_required('admin')
+@roles_required('admin', 'penilai', 'pimpinan')
 def export(process_id):
     process=db.get_or_404(ProsesWP,process_id);criteria,rows=historical_dataset(process)
     metadata=[['Mode',process.versi.periode.mode],['Protokol inklusi',process.versi.protocol_reference],['Proses WP',process.id_proses],['Versi konfigurasi',process.id_versi],['Fitur',', '.join(c['code'] for c in criteria)],['Dilarang sebagai fitur','Kode, S, V, ranking, label'],['Interpretasi','Target meniru rekomendasi WP, bukan keputusan resmi'],['Kuota',process.versi.kuota],['Kebijakan seri',process.versi.kebijakan_seri]]
@@ -96,7 +96,7 @@ def export(process_id):
     return workbook_response({'Metadata':metadata,'Dataset_ML':ml,'Ranking':ranking},f'beaselect-wp-{process_id}.xlsx')
 
 @bp.route('/hasil/<int:result_id>/validasi',methods=['GET','POST'])
-@roles_required('admin')
+@roles_required('admin', 'penilai')
 def validate(result_id):
     result=db.get_or_404(HasilWP,result_id)
     form=ExpertForm()
@@ -113,7 +113,7 @@ def validate(result_id):
     return render_template('wp/blind.html',code=result.alternatif.kode_alternatif,details=details,form=form)
 
 @bp.get('/proses/<int:process_id>/validasi')
-@roles_required('admin')
+@roles_required('admin', 'penilai', 'pimpinan')
 def validation_summary(process_id):
     process=db.get_or_404(ProsesWP,process_id)
     decisions=db.session.scalars(select(ValidasiNarasumber).join(HasilWP).where(HasilWP.id_proses==process_id)).all()

@@ -1,6 +1,6 @@
 # BeaSelect
 
-BeaSelect adalah aplikasi web akademik untuk mempelajari alur seleksi penerima beasiswa. Aplikasi menggabungkan metode **Weighted Product (WP)** untuk pemeringkatan dan model **Machine Learning** untuk membandingkan hasil klasifikasi. Aplikasi dibuat dengan Flask dan memiliki dua peran pengguna, yaitu **Admin** dan **User**.
+BeaSelect adalah aplikasi web akademik untuk mempelajari alur seleksi penerima beasiswa. Aplikasi menggabungkan metode **Weighted Product (WP)** untuk pemeringkatan dan model **Machine Learning** untuk membandingkan hasil klasifikasi. Aplikasi dibuat dengan Flask dan memiliki empat peran pengguna: **Admin**, **Penilai**, **Pimpinan**, dan **User** (mahasiswa).
 
 > Aplikasi ini merupakan demonstrasi akademik. Hasil simulasi atau prediksi bukan keputusan penerimaan beasiswa.
 
@@ -62,6 +62,14 @@ Buat folder `data/raw` jika belum ada. Jalur simulasi membaca sheet `Jawaban For
 4. Kelola data pendaftaran, persyaratan, pemeriksaan berkas, dan penilaian.
 5. Jalankan WP atau eksperimen model dari halaman terkait, lalu tinjau hasilnya.
 
+### Penilai
+
+Admin membuat akun Penilai dari menu Pengguna. Penilai dapat mengelola alternatif, memeriksa berkas, mencatat penilaian, menjalankan WP/ML, serta melihat laporan. Pengelolaan akun, konfigurasi dan penghapusan alternatif tetap khusus Admin.
+
+### Pimpinan
+
+Admin membuat akun Pimpinan dari menu Pengguna. Pimpinan dapat melihat analitik, peringkat, laporan, evaluasi model dan ekspor hasil; tidak dapat mengubah data penilaian, menjalankan WP, melatih/mengaktifkan model, atau mengelola akun.
+
 ### User
 
 1. Daftar dan masuk sebagai User.
@@ -95,7 +103,7 @@ Buat nilai `SECRET_KEY` dengan `python -c "import secrets; print(secrets.token_h
 
 Jika koneksi berhasil, jalankan migrasi database menggunakan perintah `db upgrade` di bagian sebelumnya.
 
-Setelah mengubah skema database, jalankan migrasi dari folder proyek:
+Setelah mengubah skema database, backup database terlebih dahulu dan jalankan migrasi dari folder proyek. Migrasi role menambah pilihan Penilai dan Pimpinan tanpa mengubah akun yang sudah ada:
 
 ```powershell
 .\.venv\Scripts\python.exe -m flask --app wsgi db upgrade

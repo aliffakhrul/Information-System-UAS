@@ -21,7 +21,7 @@ def result_error(error):
 
 
 @bp.get('/')
-@roles_required('admin')
+@roles_required('admin', 'penilai')
 def index():
     query=select(Alternatif)
     q=request.args.get('q','').strip()
@@ -37,13 +37,13 @@ def index():
 
 
 @bp.route('/baru',methods=['GET','POST'])
-@roles_required('admin')
+@roles_required('admin', 'penilai')
 def create():
     return profile_page()
 
 
 @bp.route('/<int:id_alternatif>/edit',methods=['GET','POST'])
-@roles_required('admin')
+@roles_required('admin', 'penilai')
 def edit(id_alternatif):
     return profile_page(get_alternative(id_alternatif))
 
@@ -67,7 +67,7 @@ def profile_page(alternative=None):
 
 
 @bp.get('/<int:id_alternatif>')
-@roles_required('admin')
+@roles_required('admin', 'penilai')
 def detail(id_alternatif):
     return render_template('evaluation/detail.html',alternative=get_alternative(id_alternatif),form=FlaskForm())
 
@@ -89,7 +89,7 @@ def delete(id_alternatif):
 
 
 @bp.route('/<int:id_alternatif>/penilaian',methods=['GET','POST'])
-@roles_required('admin')
+@roles_required('admin', 'penilai')
 def scoring(id_alternatif):
     alternative=get_alternative(id_alternatif)
     form=FlaskForm();status=200
@@ -108,7 +108,7 @@ def scoring(id_alternatif):
 
 
 @bp.route('/<int:id_alternatif>/administrasi',methods=['GET','POST'])
-@roles_required('admin')
+@roles_required('admin', 'penilai')
 def administration(id_alternatif):
     alternative=get_alternative(id_alternatif)
     form=FlaskForm();status=200

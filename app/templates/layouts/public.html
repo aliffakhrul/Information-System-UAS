@@ -22,7 +22,7 @@
       </nav>
       <div class="public-header-actions">
         {% if current_user.is_authenticated %}
-        <a class="public-button public-button-small" href="{{ url_for('admin.index' if current_user.role == 'admin' else 'user.index') }}">Dashboard</a>
+        <a class="public-button public-button-small" href="{{ url_for(current_user.role ~ '.index') }}">Dashboard</a>
         {% else %}
         <a class="public-login" href="{{ url_for('auth.login') }}">Masuk</a>
         <a class="public-button public-button-small" href="{{ url_for('auth.register') }}">Daftar akun</a>
