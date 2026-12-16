@@ -1,4 +1,7 @@
-from flask import Blueprint, render_template, redirect, url_for, abort, flash, request
+import csv
+from io import StringIO
+
+from flask import Blueprint, Response, render_template, redirect, url_for, abort, flash, request
 from flask_login import current_user
 from sqlalchemy import select, func
 from sqlalchemy.exc import IntegrityError
@@ -53,6 +56,73 @@ def configuration_edit(version_id):
 def index():
     from app.services.dashboard_service import dashboard_stats
     return render_template('core/dashboard.html',dashboard_stats=dashboard_stats())
+
+
+def insight_periods():
+    periods = db.session.scalars(
+        select(PeriodeSeleksi).order_by(PeriodeSeleksi.id_periode.desc())
+    ).all()
+    requested_id = request.args.get('period_id', type=int)
+    period = next((item for item in periods if item.id_periode == requested_id), None)
+    if period is None and periods:
+        period = next((item for item in periods if item.status == 'aktif'), periods[0])
+    return periods, period
+
+
+@bp.get('/insights')
+@roles_required('admin')
+def insights():
+    from app.services.insights_service import period_insights
+
+    periods, period = insight_periods()
+    stats = period_insights(period) if period else None
+    return render_template(
+        'admin/insights.html', periods=periods, period=period, stats=stats
+    )
+
+
+@bp.get('/insights/export.csv')
+@roles_required('admin')
+def insights_export():
+    from app.services.insights_service import period_insights
+
+    _, period = insight_periods()
+    if period is None:
+        abort(404)
+    stats = period_insights(period)
+
+    def csv_cell(value):
+        value = str(value)
+        return "'" + value if value.lstrip().startswith(('=', '+', '-', '@')) else value
+
+    output = StringIO(newline='')
+    writer = csv.writer(output)
+    writer.writerow(['BeaSelect - Ringkasan periode'])
+    writer.writerow(['Periode', csv_cell(period.nama_periode)])
+    writer.writerow(['Mode', period.mode])
+    writer.writerow(['Status periode', period.status])
+    writer.writerow(['Total pendaftar', stats['total']])
+    writer.writerow(['Berkas wajib yang belum lengkap', stats['missing_required_documents']])
+    writer.writerow(['Jumlah persyaratan wajib', stats['required_count']])
+    writer.writerow(['Proses WP tersimpan', stats['process_count']])
+    writer.writerow(['Alternatif dalam hasil WP', stats['ranked_count']])
+    writer.writerow([])
+    writer.writerow(['Status administrasi', 'Jumlah'])
+    writer.writerows(stats['statuses'])
+    writer.writerow([])
+    writer.writerow(['Status dokumen', 'Jumlah'])
+    writer.writerows(stats['documents'])
+    writer.writerow([])
+    writer.writerow(['Fakultas', 'Jumlah pendaftar'])
+    writer.writerows((csv_cell(name), value) for name, value in stats['faculties'])
+    writer.writerow([])
+    writer.writerow(['Data profil belum diketahui', 'Jumlah pendaftar'])
+    writer.writerows(stats['missing_fields'])
+
+    response = Response('\ufeff' + output.getvalue(), mimetype='text/csv; charset=utf-8')
+    response.headers['Content-Disposition'] = 'attachment; filename="beaselect-ringkasan-periode.csv"'
+    response.headers['Cache-Control'] = 'no-store, private'
+    return response
 
 @bp.get('/users')
 @roles_required('admin')

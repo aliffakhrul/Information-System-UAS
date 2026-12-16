@@ -4,6 +4,7 @@ from flask_login import current_user
 
 ADMIN_NAVIGATION = (
     ('Dashboard', 'admin.index', 'layout-dashboard'),
+    ('Analitik periode', 'admin.insights', 'chart-no-axes-column-increasing'),
     ('Pengguna', 'admin.users', 'users'),
     ('Periode seleksi', 'admin.periods', 'calendar'),
     ('Kriteria dan bobot', 'configuration.index', 'sliders-horizontal'),

@@ -9,6 +9,7 @@ BeaSelect adalah aplikasi web akademik untuk mempelajari alur seleksi penerima b
 - Beranda publik dan simulasi prediksi berdasarkan lima kriteria.
 - Pendaftaran akun User dan autentikasi.
 - Pengelolaan akun, periode seleksi, kriteria, bobot, dan skala penilaian oleh Admin.
+- Analitik operasional per periode untuk status pendaftaran, dokumen wajib, dan hasil WP, dengan ekspor ringkasan CSV.
 - Pengelolaan profil dan pendaftaran kandidat, pengisian kriteria, serta unggah berkas.
 - Pemeriksaan administrasi dan pencatatan nilai kandidat.
 - Perhitungan Weighted Product, peringkat, dan ekspor hasil.

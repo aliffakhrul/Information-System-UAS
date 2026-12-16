@@ -1,0 +1,6 @@
+.insight-row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.insight-row strong{font-variant-numeric:tabular-nums;color:var(--ink)}
+.card progress{display:block;width:100%;margin:5px 0 12px}
+.filter-bar{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:24px 0}
+.filter-bar label{min-width:min(100%,360px);margin:0}
+@media(max-width:600px){.filter-bar label{width:100%;min-width:0}.filter-bar .button{width:100%}}

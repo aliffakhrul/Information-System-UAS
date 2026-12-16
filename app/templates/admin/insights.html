@@ -1,0 +1,73 @@
+{% extends 'layouts/base.html' %}
+{% block title %}Analitik periode — BeaSelect{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/insights.css') }}">{% endblock %}
+{% block content %}
+<div class="dashboard-header">
+  <div>
+    <p class="eyebrow">RINGKASAN OPERASIONAL</p>
+    <h1>Analitik periode</h1>
+    <p>Pantau pendaftaran, kelengkapan dokumen, dan proses pemeringkatan.</p>
+  </div>
+  {% if period %}<a class="button secondary" href="{{ url_for('admin.insights_export', period_id=period.id_periode) }}">Unduh CSV</a>{% endif %}
+</div>
+
+{% if periods %}
+<form method="get" class="filter-bar">
+  <label for="insights-period">Periode seleksi
+    <select id="insights-period" name="period_id">
+      {% for item in periods %}
+      <option value="{{ item.id_periode }}" {% if period and item.id_periode == period.id_periode %}selected{% endif %}>{{ item.nama_periode }} · {{ item.mode|status_label }} · {{ item.status|status_label }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button class="button" type="submit">Tampilkan</button>
+</form>
+
+{% if period and stats %}
+{% if period.mode == 'research' %}
+<div class="alert">Periode penelitian: angka ini merangkum data operasional dan tidak menyatakan hasil penelitian final.</div>
+{% endif %}
+<div class="stat-grid">
+  <article class="stat"><p>Total pendaftar</p><strong>{{ stats.total }}</strong></article>
+  <article class="stat"><p>Persyaratan wajib</p><strong>{{ stats.required_count }}</strong></article>
+  <article class="stat"><p>Pendaftar belum melengkapi berkas wajib</p><strong>{{ stats.missing_required_documents }}</strong></article>
+  <article class="stat"><p>Proses WP tersimpan</p><strong>{{ stats.process_count }}</strong></article>
+  <article class="stat"><p>Baris hasil pemeringkatan</p><strong>{{ stats.ranked_count }}</strong></article>
+</div>
+
+<div class="dashboard-columns">
+  <section class="card">
+    <h2>Status administrasi</h2>
+    {% for label, count in stats.statuses %}
+    <div class="insight-row"><span>{{ label }}</span><strong>{{ count }}</strong></div>
+    {% if stats.total %}<progress max="{{ stats.total }}" value="{{ count }}" aria-label="{{ label }}: {{ count }} dari {{ stats.total }}"></progress>{% endif %}
+    {% else %}<p>Belum ada pendaftar pada periode ini.</p>{% endfor %}
+  </section>
+  <section class="card">
+    <h2>Status dokumen</h2>
+    {% for label, count in stats.documents %}<div class="insight-row"><span>{{ label }}</span><strong>{{ count }}</strong></div>
+    {% else %}<p>Belum ada dokumen yang diunggah.</p>{% endfor %}
+    <p class="subtle">Jumlah menghitung dokumen; satu pendaftar dapat mengunggah beberapa berkas.</p>
+  </section>
+</div>
+
+<div class="dashboard-columns">
+  <section class="card">
+    <h2>Data profil yang belum diketahui</h2>
+    <p>Ringkasan ini membantu menemukan data yang perlu diklarifikasi. Nilai kosong tidak dianggap memenuhi atau tidak memenuhi syarat.</p>
+    {% for label, count in stats.missing_fields %}<div class="insight-row"><span>{{ label }}</span><strong>{{ count }}</strong></div>{% endfor %}
+  </section>
+  <section class="card">
+    <h2>Pendaftar per fakultas</h2>
+    {% if stats.faculties %}<div class="table-wrap"><table>
+      <thead><tr><th scope="col">Fakultas</th><th scope="col">Pendaftar</th></tr></thead>
+      <tbody>{% for faculty, count in stats.faculties %}<tr><td>{{ faculty }}</td><td>{{ count }}</td></tr>{% endfor %}</tbody>
+    </table></div>{% else %}<p>Belum ada data pendaftar.</p>{% endif %}
+    {% if stats.faculties|length == 8 %}<p class="subtle">Menampilkan delapan fakultas dengan pendaftar terbanyak.</p>{% endif %}
+  </section>
+</div>
+{% endif %}
+{% else %}
+<section class="card empty"><h2>Belum ada periode</h2><p>Buat periode seleksi untuk melihat ringkasan operasional.</p><a class="button" href="{{ url_for('admin.periods') }}">Kelola periode</a></section>
+{% endif %}
+{% endblock %}
