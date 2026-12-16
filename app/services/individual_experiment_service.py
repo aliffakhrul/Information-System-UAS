@@ -13,7 +13,7 @@ from app.services.survey_lab import CRITERIA, FEATURES, QUOTA, read_cohort
 
 
 def parameters_for(nim):
-    if not isinstance(nim, str) or len(nim) != 12 or not nim.isdigit():
+    if not isinstance(nim, str) or len(nim) != 12 or not nim.isascii() or not nim.isdigit():
         raise ValueError('NIM harus terdiri dari 12 digit angka.')
     digits = [int(digit) for digit in nim[-4:]]
     k = int(nim[-2:])
