@@ -80,6 +80,20 @@ $env:BEASELECT_DB = 'sqlite'
 
 Untuk MySQL/MariaDB, kosongkan `BEASELECT_DB`, salin `.env.example` menjadi `.env`, lalu isi `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, dan `SECRET_KEY`. Jangan commit file `.env`, kata sandi, atau kunci rahasia ke GitHub.
 
+Di PowerShell, salin berkas contoh dengan perintah berikut:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Buat nilai `SECRET_KEY` dengan `python -c "import secrets; print(secrets.token_hex(32))"`, lalu tempel hasilnya ke `.env`. Gunakan kunci yang sama setiap kali aplikasi dijalankan agar sesi login tidak berubah setelah aplikasi dimulai ulang. Pastikan database dan akun MySQL/MariaDB sudah dibuat sebelum memeriksa koneksi:
+
+```powershell
+.\.venv\Scripts\python.exe -m flask --app wsgi check-db
+```
+
+Jika koneksi berhasil, jalankan migrasi database menggunakan perintah `db upgrade` di bagian sebelumnya.
+
 Setelah mengubah skema database, jalankan migrasi dari folder proyek:
 
 ```powershell
